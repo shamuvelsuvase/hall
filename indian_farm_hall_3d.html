@@ -1,0 +1,2481 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Indian Farm Prayer Hall â€” Photorealistic 3D Model</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --surface: rgba(248, 247, 244, 0.82);
+      --surface-strong: rgba(252, 251, 248, 0.96);
+      --border: rgba(38, 36, 32, 0.14);
+      --ink: #1f201d;
+      --ink-muted: #5a5a54;
+      --accent: #5e3418;
+      --accent-soft: rgba(94, 52, 24, 0.13);
+      --shadow: 0 10px 28px rgba(18, 17, 14, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: #cfd7dc;
+      color: var(--ink);
+    }
+
+    #viewport {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #viewport:active { cursor: grabbing; }
+
+    /* Ultra-subtle optical vignette & DSLR micro-grain overlay */
+    .photo-grade {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+      background: radial-gradient(ellipse at center, rgba(0,0,0,0) 60%, rgba(18,16,13,0.16) 100%);
+    }
+
+    .hud-header {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      padding: 10px 14px;
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      z-index: 10;
+    }
+
+    .hud-header h1 {
+      font-size: 14px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    .hud-header p {
+      margin-top: 2px;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .hud-specs-wrap {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .specs-panel {
+      width: 248px;
+      padding: 12px 14px;
+      background: var(--surface-strong);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .specs-panel[hidden] { display: none; }
+
+    .specs-panel h2 {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 2.5px 0;
+      border-bottom: 1px solid rgba(34, 34, 30, 0.07);
+    }
+
+    .spec-row:last-child { border-bottom: 0; }
+    .spec-label { color: var(--ink-muted); }
+    .spec-value { font-weight: 600; text-align: right; }
+
+    .hud-dock {
+      position: fixed;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 10px;
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      max-width: calc(100vw - 20px);
+      z-index: 10;
+    }
+
+    .dock-group { display: flex; align-items: center; gap: 3px; }
+    .dock-sep { width: 1px; height: 20px; background: var(--border); margin: 0 3px; }
+
+    button.ctrl {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 560;
+      padding: 6px 9px;
+      border-radius: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+
+    button.ctrl:hover { background: rgba(34, 34, 30, 0.07); }
+    button.ctrl:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    button.ctrl[aria-pressed="true"], button.ctrl.active {
+      background: var(--accent-soft);
+      border-color: rgba(94, 52, 24, 0.28);
+      color: var(--accent);
+    }
+
+    button.pill-top {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 7px 12px;
+      border-radius: 10px;
+    }
+
+    #labels-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 6;
+    }
+
+    .dim-tag {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: rgba(24, 24, 22, 0.86);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.24);
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .dim-tag.hidden { display: none; }
+
+    .hint-toast {
+      position: fixed;
+      bottom: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 5px 12px;
+      background: rgba(24, 24, 22, 0.68);
+      color: #fff;
+      border-radius: 999px;
+      font-size: 11px;
+      pointer-events: none;
+      opacity: 1;
+      transition: opacity 0.6s ease;
+      z-index: 8;
+    }
+    .hint-toast.fade { opacity: 0; }
+
+    @media (max-width: 820px) {
+      .hud-header {
+        top: max(10px, env(safe-area-inset-top));
+        left: max(10px, env(safe-area-inset-left));
+        padding: 8px 11px;
+        max-width: calc(100vw - 128px);
+        border-radius: 10px;
+      }
+      .hud-header h1 { font-size: 13px; }
+      .hud-header p { font-size: 10.5px; line-height: 1.25; }
+
+      .hud-specs-wrap {
+        top: max(10px, env(safe-area-inset-top));
+        right: max(10px, env(safe-area-inset-right));
+      }
+      button.pill-top {
+        padding: 7px 10px;
+        font-size: 11.5px;
+      }
+      .specs-panel {
+        width: min(260px, calc(100vw - 20px));
+        font-size: 11.5px;
+      }
+
+      .hud-dock {
+        left: max(8px, env(safe-area-inset-left));
+        right: max(8px, env(safe-area-inset-right));
+        bottom: max(10px, env(safe-area-inset-bottom));
+        transform: none;
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        gap: 6px;
+        padding: 7px 9px;
+        max-width: none;
+        border-radius: 14px;
+        scroll-snap-type: x proximity;
+      }
+      .hud-dock::-webkit-scrollbar { display: none; }
+      .dock-group { flex: 0 0 auto; gap: 5px; }
+      .dock-sep { flex: 0 0 auto; height: 22px; margin: 0 2px; }
+      button.ctrl {
+        padding: 9px 12px;
+        font-size: 12px;
+        min-height: 38px;
+        scroll-snap-align: start;
+      }
+      .hint-toast {
+        bottom: calc(68px + env(safe-area-inset-bottom));
+        font-size: 10.5px;
+        white-space: nowrap;
+      }
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="viewport" aria-label="Photorealistic 3D model of the Indian farm prayer hall"></canvas>
+  <div class="photo-grade" aria-hidden="true"></div>
+  <div id="labels-layer" aria-hidden="true"></div>
+
+  <header class="hud-header">
+    <h1>Indian Farm Prayer Hall</h1>
+    <p>40 Ã— 23.5 ft Â· Raw cement plinth Â· Lime plaster Â· Black soil</p>
+  </header>
+
+  <div class="hud-specs-wrap">
+    <button type="button" class="ctrl pill-top" id="btn-specs" aria-expanded="false" aria-controls="specs-panel">
+      Dimensions
+    </button>
+    <aside id="specs-panel" class="specs-panel" hidden>
+      <h2>Drawing Specifications</h2>
+      <div class="spec-row"><span class="spec-label">Main Hall</span><span class="spec-value">40 ft Ã— 23.5 ft</span></div>
+      <div class="spec-row"><span class="spec-label">Foundation / Plinth</span><span class="spec-value">4 ft raw cement-grey</span></div>
+      <div class="spec-row"><span class="spec-label">Wall Height</span><span class="spec-value">12 ft (above plinth)</span></div>
+      <div class="spec-row"><span class="spec-label">Portico</span><span class="spec-value">6 ft deep Ã— 8 ft high</span></div>
+      <div class="spec-row"><span class="spec-label">Big Main Door</span><span class="spec-value">6 Ã— 8 ft teak X-panel</span></div>
+      <div class="spec-row"><span class="spec-label">Windows (Ã—4)</span><span class="spec-value">5 Ã— 5 ft glass / teak</span></div>
+      <div class="spec-row"><span class="spec-label">Small Room</span><span class="spec-value">10 Ã— 7 ft (right side)</span></div>
+      <div class="spec-row"><span class="spec-label">Prayer Stage</span><span class="spec-value">3 ft H Ã— 5.5 ft deep</span></div>
+      <div class="spec-row"><span class="spec-label">Back Fence</span><span class="spec-value">Concrete post &amp; barbed</span></div>
+    </aside>
+  </div>
+
+  <div class="hint-toast" id="hint-toast">Drag to orbit Â· Scroll to zoom Â· Right-drag to pan</div>
+
+  <nav class="hud-dock" aria-label="3D viewer controls">
+    <div class="dock-group" role="group" aria-label="Camera views">
+      <button type="button" class="ctrl active" data-view="photo1">Front 3/4</button>
+      <button type="button" class="ctrl" data-view="photo2">Stage Interior</button>
+      <button type="button" class="ctrl" data-view="photo3">Rear &amp; Fence</button>
+      <button type="button" class="ctrl" data-view="front">Front View</button>
+      <button type="button" class="ctrl" data-view="top">Top Plan</button>
+      <button type="button" class="ctrl" data-view="smallroom">Small Room</button>
+      <button type="button" class="ctrl" data-view="door">Door Detail</button>
+    </div>
+    <div class="dock-sep" aria-hidden="true"></div>
+    <div class="dock-group" role="group" aria-label="Scene toggles">
+      <button type="button" class="ctrl" id="btn-roof" aria-pressed="false">Hide Roof</button>
+      <button type="button" class="ctrl" id="btn-doors" aria-pressed="false">Open Doors</button>
+      <button type="button" class="ctrl" id="btn-labels" aria-pressed="false">Labels</button>
+      <button type="button" class="ctrl" id="btn-light">Light: Morning</button>
+      <button type="button" class="ctrl" id="btn-shot">Save PNG</button>
+    </div>
+  </nav>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+    // ---------------------------------------------------------
+    // Renderer (DSLR-grade shadow & tone configuration)
+    // ---------------------------------------------------------
+    const canvas = document.getElementById('viewport');
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      preserveDrawingBuffer: true,
+      powerPreference: 'high-performance'
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.04;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    const isMobile = window.innerWidth < 768 || navigator.maxTouchPoints > 1;
+    function getResponsiveFov(baseFov) {
+      const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+      if (aspect < 0.9) {
+        return Math.min(72, baseFov + (0.9 - aspect) * 44);
+      }
+      return baseFov;
+    }
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xd5dbe0);
+    scene.fog = null;
+
+    const camera = new THREE.PerspectiveCamera(getResponsiveFov(36), window.innerWidth / window.innerHeight, 0.25, 480);
+    camera.position.set(37, 11.4, 49);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.maxPolarAngle = Math.PI / 2 - 0.015;
+    controls.minDistance = 4;
+    controls.maxDistance = 120;
+    controls.target.set(2.5, 7.8, 1.5);
+
+    const hint = document.getElementById('hint-toast');
+    if (isMobile) hint.textContent = '1-finger orbit · Pinch to zoom · Swipe bar below';
+    const hideHint = () => hint.classList.add('fade');
+    controls.addEventListener('start', hideHint, { once: true });
+    setTimeout(hideHint, 5200);
+
+    // ---------------------------------------------------------
+    // Seeded RNG & Sobel Height â†’ Normal Map Converter
+    // ---------------------------------------------------------
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return () => {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function heightCanvasToNormalTexture(heightCanvas, strength = 2.0, repeat = [1, 1]) {
+      const w = heightCanvas.width;
+      const h = heightCanvas.height;
+      const src = heightCanvas.getContext('2d').getImageData(0, 0, w, h).data;
+      const outCanvas = document.createElement('canvas');
+      outCanvas.width = w;
+      outCanvas.height = h;
+      const outCtx = outCanvas.getContext('2d');
+      const img = outCtx.createImageData(w, h);
+      const dst = img.data;
+
+      const sample = (x, y) => {
+        const xx = (x + w) % w;
+        const yy = (y + h) % h;
+        return src[(yy * w + xx) * 4] / 255;
+      };
+
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const tl = sample(x - 1, y - 1);
+          const l  = sample(x - 1, y);
+          const bl = sample(x - 1, y + 1);
+          const t  = sample(x, y - 1);
+          const b  = sample(x, y + 1);
+          const tr = sample(x + 1, y - 1);
+          const r  = sample(x + 1, y);
+          const br = sample(x + 1, y + 1);
+
+          const dx = (tr + 2 * r + br - (tl + 2 * l + bl)) * strength;
+          const dy = (bl + 2 * b + br - (tl + 2 * t + tr)) * strength;
+          const nx = -dx;
+          const ny = -dy;
+          const nz = 1.0;
+          const inv = 1 / Math.hypot(nx, ny, nz);
+
+          const idx = (y * w + x) * 4;
+          dst[idx]     = Math.round((nx * inv * 0.5 + 0.5) * 255);
+          dst[idx + 1] = Math.round((ny * inv * 0.5 + 0.5) * 255);
+          dst[idx + 2] = Math.round((nz * inv * 0.5 + 0.5) * 255);
+          dst[idx + 3] = 255;
+        }
+      }
+      outCtx.putImageData(img, 0, 0);
+      const tex = new THREE.CanvasTexture(outCanvas);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(repeat[0], repeat[1]);
+      tex.anisotropy = 8;
+      return tex;
+    }
+
+    // Soft radial/linear contact AO alpha texture generator
+    function createGradientAOTex(vertical = true, power = 1.65) {
+      const c = document.createElement('canvas');
+      c.width = 64;
+      c.height = 64;
+      const ctx = c.getContext('2d');
+      const img = ctx.createImageData(64, 64);
+      for (let y = 0; y < 64; y++) {
+        for (let x = 0; x < 64; x++) {
+          const u = vertical ? y / 63 : x / 63;
+          const a = Math.pow(Math.max(0, 1 - u), power);
+          const idx = (y * 64 + x) * 4;
+          img.data[idx] = 24;
+          img.data[idx + 1] = 22;
+          img.data[idx + 2] = 19;
+          img.data[idx + 3] = Math.round(a * 255);
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+      const t = new THREE.CanvasTexture(c);
+      t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+      return t;
+    }
+
+    const aoGradTex = createGradientAOTex(true, 1.85);
+    const aoSoftTex = createGradientAOTex(true, 2.5);
+
+    function createRadialShadowTex() {
+      const c = document.createElement('canvas');
+      c.width = c.height = 128;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(64, 64, 6, 64, 64, 62);
+      g.addColorStop(0, 'rgba(20, 16, 12, 0.55)');
+      g.addColorStop(0.55, 'rgba(20, 16, 12, 0.18)');
+      g.addColorStop(1, 'rgba(20, 16, 12, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 128, 128);
+      return new THREE.CanvasTexture(c);
+    }
+    const radialShadowTex = createRadialShadowTex();
+
+    // ---------------------------------------------------------
+    // High-Resolution Procedural PBR Textures (Matched to Photos!)
+    // ---------------------------------------------------------
+    function makeLimePlasterPBR() {
+      const S = 1024;
+      const rand = mulberry32(11);
+      const col = document.createElement('canvas'); col.width = col.height = S;
+      const cctx = col.getContext('2d');
+      const hgt = document.createElement('canvas'); hgt.width = hgt.height = S;
+      const hctx = hgt.getContext('2d');
+
+      // Warm chalky off-white sampled from Photo 01 (#E7E6E1)
+      cctx.fillStyle = '#eceae4';
+      cctx.fillRect(0, 0, S, S);
+      hctx.fillStyle = '#808080';
+      hctx.fillRect(0, 0, S, S);
+
+      // Broad hand-troweled lime clouds
+      for (let i = 0; i < 1100; i++) {
+        const x = rand() * S, y = rand() * S, r = 18 + rand() * 88;
+        const v = Math.floor(224 + rand() * 26);
+        const warm = Math.floor(rand() * 4);
+        const g = cctx.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, `rgba(${v},${v - 1},${v - 4 - warm},0.16)`);
+        g.addColorStop(1, 'rgba(236,234,228,0)');
+        cctx.fillStyle = g;
+        cctx.beginPath(); cctx.arc(x, y, r, 0, Math.PI * 2); cctx.fill();
+
+        const hv = Math.floor(92 + rand() * 72);
+        const hg = hctx.createRadialGradient(x, y, 0, x, y, r * 0.72);
+        hg.addColorStop(0, `rgba(${hv},${hv},${hv},0.22)`);
+        hg.addColorStop(1, 'rgba(128,128,128,0)');
+        hctx.fillStyle = hg;
+        hctx.beginPath(); hctx.arc(x, y, r * 0.72, 0, Math.PI * 2); hctx.fill();
+      }
+
+      // Fine sand-aggregate stucco grain
+      for (let i = 0; i < 22000; i++) {
+        const x = rand() * S, y = rand() * S;
+        const sz = 1 + rand() * 1.8;
+        const v = 205 + Math.floor(rand() * 45);
+        cctx.fillStyle = `rgba(${v},${v - 1},${v - 3},0.24)`;
+        cctx.fillRect(x, y, sz, sz);
+        const hv = 85 + Math.floor(rand() * 85);
+        hctx.fillStyle = `rgba(${hv},${hv},${hv},0.3)`;
+        hctx.fillRect(x, y, sz, sz);
+      }
+
+      const map = new THREE.CanvasTexture(col);
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.wrapS = map.wrapT = THREE.RepeatWrapping;
+      map.repeat.set(3, 1.5);
+      map.anisotropy = 8;
+
+      const normalMap = heightCanvasToNormalTexture(hgt, 1.55, [3, 1.5]);
+      return { map, normalMap };
+    }
+
+    // EXACT Raw Weathered Cement-Grey Foundation Texture (Sampled from Photos 01 & 03!)
+    function makeRawCementPlinthPBR() {
+      const W = 1024, H = 512;
+      const rand = mulberry32(22);
+      const col = document.createElement('canvas'); col.width = W; col.height = H;
+      const cctx = col.getContext('2d');
+      const hgt = document.createElement('canvas'); hgt.width = W; hgt.height = H;
+      const hctx = hgt.getContext('2d');
+      const rgh = document.createElement('canvas'); rgh.width = W; rgh.height = H;
+      const rctx = rgh.getContext('2d');
+
+      // Authentic raw cured cement base (#8d8980)
+      cctx.fillStyle = '#8b877d';
+      cctx.fillRect(0, 0, W, H);
+      hctx.fillStyle = '#7e7e7e';
+      hctx.fillRect(0, 0, W, H);
+      rctx.fillStyle = '#ededed';
+      rctx.fillRect(0, 0, W, H);
+
+      // Subtle mottled concrete curing blotches (light dry grey + darker damp slate)
+      for (let i = 0; i < 1200; i++) {
+        const x = rand() * W, y = rand() * H;
+        const rx = 18 + rand() * 82, ry = 12 + rand() * 58;
+        const light = rand() > 0.48;
+        const base = light ? 150 + Math.floor(rand() * 34) : 90 + Math.floor(rand() * 32);
+        const warm = Math.floor((rand() - 0.35) * 14);
+        const g = cctx.createRadialGradient(x, y, 0, x, y, Math.max(rx, ry));
+        g.addColorStop(0, `rgba(${base + warm},${base + Math.floor(warm * 0.6)},${base - 6},0.28)`);
+        g.addColorStop(1, 'rgba(139,135,125,0)');
+        cctx.fillStyle = g;
+        cctx.beginPath(); cctx.ellipse(x, y, rx, ry, rand() * Math.PI, 0, Math.PI * 2); cctx.fill();
+
+        const hv = light ? 148 + Math.floor(rand() * 48) : 82 + Math.floor(rand() * 40);
+        const hg = hctx.createRadialGradient(x, y, 0, x, y, rx * 0.6);
+        hg.addColorStop(0, `rgba(${hv},${hv},${hv},0.22)`);
+        hg.addColorStop(1, 'rgba(126,126,126,0)');
+        hctx.fillStyle = hg;
+        hctx.beginPath(); hctx.arc(x, y, rx * 0.6, 0, Math.PI * 2); hctx.fill();
+      }
+
+      // Subtle vertical rainwater / curing streaks
+      for (let i = 0; i < 140; i++) {
+        const x = rand() * W;
+        const w = 2 + rand() * 14;
+        const sy = rand() * H * 0.4;
+        const len = H * (0.25 + rand() * 0.75);
+        const darker = rand() > 0.35;
+        const g = cctx.createLinearGradient(0, sy, 0, sy + len);
+        g.addColorStop(0, darker ? 'rgba(68,64,58,0.18)' : 'rgba(176,172,164,0.14)');
+        g.addColorStop(1, 'rgba(120,116,110,0)');
+        cctx.fillStyle = g;
+        cctx.fillRect(x, sy, w, len);
+      }
+
+      // Subtle horizontal plaster trowel joint & slight upper highlight
+      const topG = cctx.createLinearGradient(0, 0, 0, H * 0.24);
+      topG.addColorStop(0, 'rgba(42,38,32,0.28)'); // natural shadow under white plinth band
+      topG.addColorStop(0.28, 'rgba(175,171,163,0.16)');
+      topG.addColorStop(1, 'rgba(139,135,125,0)');
+      cctx.fillStyle = topG;
+      cctx.fillRect(0, 0, W, H * 0.24);
+
+      // Authentic earthy brown-black soil splash & dampness along bottom 40% touching black soil!
+      const botG = cctx.createLinearGradient(0, H, 0, H * 0.48);
+      botG.addColorStop(0, 'rgba(64,50,34,0.68)');
+      botG.addColorStop(0.26, 'rgba(88,73,54,0.42)');
+      botG.addColorStop(0.62, 'rgba(105,94,76,0.16)');
+      botG.addColorStop(1, 'rgba(105,94,76,0)');
+      cctx.fillStyle = botG;
+      cctx.fillRect(0, H * 0.48, W, H * 0.52);
+
+      // Rough sand pits & tiny black-soil flecks splashed near bottom
+      for (let i = 0; i < 16000; i++) {
+        const x = rand() * W, y = rand() * H;
+        const ratio = y / H;
+        const dark = rand() > 0.5;
+        if (dark && rand() < 0.3 + ratio * 0.55) {
+          cctx.fillStyle = `rgba(58,48,38,${0.18 + ratio * 0.28})`;
+        } else {
+          const v = 135 + Math.floor(rand() * 55);
+          cctx.fillStyle = `rgba(${v},${v - 3},${v - 8},0.22)`;
+        }
+        const sz = 1 + rand() * 2.2;
+        cctx.fillRect(x, y, sz, sz);
+        const hv = 60 + Math.floor(rand() * 140);
+        hctx.fillStyle = `rgba(${hv},${hv},${hv},0.36)`;
+        hctx.fillRect(x, y, sz, sz);
+      }
+
+      const map = new THREE.CanvasTexture(col);
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.wrapS = THREE.RepeatWrapping;
+      map.wrapT = THREE.ClampToEdgeWrapping;
+      map.repeat.set(3, 1);
+      map.anisotropy = 8;
+
+      const normalMap = heightCanvasToNormalTexture(hgt, 2.4, [3, 1]);
+      normalMap.wrapT = THREE.ClampToEdgeWrapping;
+
+      const roughnessMap = new THREE.CanvasTexture(rgh);
+      roughnessMap.wrapS = THREE.RepeatWrapping;
+      roughnessMap.wrapT = THREE.ClampToEdgeWrapping;
+      roughnessMap.repeat.set(3, 1);
+      return { map, normalMap, roughnessMap };
+    }
+
+    // Authentic Seamless Indian Hand-Troweled IPS Cement Flooring (Color & Sheen Matched to Photo 02!)
+    function makeCementFloorPBR() {
+      const S = 1024;
+      const rand = mulberry32(33);
+      const col = document.createElement('canvas'); col.width = col.height = S;
+      const cctx = col.getContext('2d');
+      const hgt = document.createElement('canvas'); hgt.width = hgt.height = S;
+      const hctx = hgt.getContext('2d');
+      const rgh = document.createElement('canvas'); rgh.width = rgh.height = S;
+      const rctx = rgh.getContext('2d');
+
+      // Base warm Indian limestone-grey IPS tone sampled from crop_floor.jpg (#b0aba0)
+      cctx.fillStyle = '#b0aba0';
+      cctx.fillRect(0, 0, S, S);
+      hctx.fillStyle = '#808080';
+      hctx.fillRect(0, 0, S, S);
+      // Base mid-satin roughness (~0.48)
+      rctx.fillStyle = '#7c7c7c';
+      rctx.fillRect(0, 0, S, S);
+
+      // Broad seamless hand-trowel tonal clouds (zero tile seams!)
+      for (let i = 0; i < 650; i++) {
+        const x = rand() * S, y = rand() * S;
+        const rx = 40 + rand() * 140;
+        const ry = 28 + rand() * 105;
+        const ang = rand() * Math.PI;
+        const warm = rand() > 0.45;
+        const v = Math.floor(warm ? 170 + rand() * 24 : 138 + rand() * 24);
+        const g = cctx.createRadialGradient(x, y, 0, x, y, Math.max(rx, ry));
+        g.addColorStop(0, `rgba(${v + 4},${v + 1},${v - 7},0.16)`);
+        g.addColorStop(1, 'rgba(176,171,160,0)');
+        cctx.save();
+        cctx.translate(x, y); cctx.rotate(ang); cctx.scale(1, ry / rx);
+        cctx.fillStyle = g;
+        cctx.beginPath(); cctx.arc(0, 0, rx, 0, Math.PI * 2); cctx.fill();
+        cctx.restore();
+
+        // Matching trowel burnish vs matte patches in roughnessMap!
+        const rv = Math.floor(rand() > 0.45 ? 58 + rand() * 48 : 128 + rand() * 56);
+        const rg = rctx.createRadialGradient(x, y, 0, x, y, rx * 0.8);
+        rg.addColorStop(0, `rgba(${rv},${rv},${rv},0.22)`);
+        rg.addColorStop(1, 'rgba(124,124,124,0)');
+        rctx.save();
+        rctx.translate(x, y); rctx.rotate(ang); rctx.scale(1, ry / rx);
+        rctx.fillStyle = rg;
+        rctx.beginPath(); rctx.arc(0, 0, rx * 0.8, 0, Math.PI * 2); rctx.fill();
+        rctx.restore();
+
+        const hv = Math.floor(110 + rand() * 38);
+        const hg = hctx.createRadialGradient(x, y, 0, x, y, rx * 0.5);
+        hg.addColorStop(0, `rgba(${hv},${hv},${hv},0.14)`);
+        hg.addColorStop(1, 'rgba(128,128,128,0)');
+        hctx.fillStyle = hg;
+        hctx.beginPath(); hctx.arc(x, y, rx * 0.5, 0, Math.PI * 2); hctx.fill();
+      }
+
+      // Sweeping subtle mason steel-trowel arcs
+      cctx.lineCap = 'round';
+      for (let i = 0; i < 240; i++) {
+        const cx = rand() * S, cy = rand() * S;
+        const rad = 32 + rand() * 90;
+        const a0 = rand() * Math.PI * 2;
+        const a1 = a0 + 0.55 + rand() * 0.85;
+        const lighter = rand() > 0.5;
+        cctx.strokeStyle = lighter ? 'rgba(202,198,188,0.12)' : 'rgba(128,123,112,0.11)';
+        cctx.lineWidth = 5 + rand() * 14;
+        cctx.beginPath(); cctx.arc(cx, cy, rad, a0, a1); cctx.stroke();
+
+        hctx.strokeStyle = lighter ? 'rgba(148,148,148,0.12)' : 'rgba(108,108,108,0.12)';
+        hctx.lineWidth = 4 + rand() * 10;
+        hctx.beginPath(); hctx.arc(cx, cy, rad, a0, a1); hctx.stroke();
+      }
+
+      // Ultra-delicate natural neat-cement hairline crazing veins (visible in crop_floor.jpg!)
+      cctx.strokeStyle = 'rgba(108,103,94,0.22)';
+      hctx.strokeStyle = 'rgba(92,92,92,0.22)';
+      for (let i = 0; i < 36; i++) {
+        let x = rand() * S, y = rand() * S, ang = rand() * Math.PI * 2;
+        cctx.lineWidth = 0.6 + rand() * 0.5;
+        hctx.lineWidth = 0.7;
+        cctx.beginPath(); hctx.beginPath();
+        cctx.moveTo(x, y); hctx.moveTo(x, y);
+        for (let k = 0; k < 6; k++) {
+          ang += (rand() - 0.5) * 0.95;
+          const len = 18 + rand() * 44;
+          x += Math.cos(ang) * len;
+          y += Math.sin(ang) * len;
+          cctx.lineTo(x, y); hctx.lineTo(x, y);
+        }
+        cctx.stroke(); hctx.stroke();
+      }
+
+      // Very fine quartz sand speckle for DSLR sharpness at close range
+      for (let i = 0; i < 14000; i++) {
+        const x = rand() * S, y = rand() * S;
+        const v = 135 + Math.floor(rand() * 72);
+        cctx.fillStyle = `rgba(${v},${v - 2},${v - 6},0.16)`;
+        cctx.fillRect(x, y, 1.4, 1.4);
+      }
+
+      const map = new THREE.CanvasTexture(col);
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.wrapS = map.wrapT = THREE.RepeatWrapping;
+      map.repeat.set(1.8, 1.05);
+      map.anisotropy = 8;
+
+      const roughnessMap = new THREE.CanvasTexture(rgh);
+      roughnessMap.wrapS = roughnessMap.wrapT = THREE.RepeatWrapping;
+      roughnessMap.repeat.set(1.8, 1.05);
+      roughnessMap.anisotropy = 8;
+
+      const normalMap = heightCanvasToNormalTexture(hgt, 1.0, [1.8, 1.05]);
+      return { map, roughnessMap, normalMap };
+    }
+
+    // Rich Oiled Indian Sagwan / Teak Wood PBR
+    function makeTeakWoodPBR(dark = false) {
+      const W = 512, H = 1024;
+      const rand = mulberry32(dark ? 44 : 45);
+      const col = document.createElement('canvas'); col.width = W; col.height = H;
+      const cctx = col.getContext('2d');
+      const hgt = document.createElement('canvas'); hgt.width = W; hgt.height = H;
+      const hctx = hgt.getContext('2d');
+
+      const baseR = dark ? 86 : 114;
+      const baseG = dark ? 47 : 68;
+      const baseB = dark ? 22 : 36;
+      cctx.fillStyle = `rgb(${baseR},${baseG},${baseB})`;
+      cctx.fillRect(0, 0, W, H);
+      hctx.fillStyle = '#808080';
+      hctx.fillRect(0, 0, W, H);
+
+      for (let x = 0; x < W; x++) {
+        const wv = Math.sin(x * 0.08) * 0.45 + Math.sin(x * 0.24) * 0.3 + Math.sin(x * 0.65) * 0.15;
+        const sh = Math.floor(wv * 22 + (rand() - 0.5) * 16);
+        cctx.fillStyle = `rgb(${Math.max(20, baseR + sh)},${Math.max(12, baseG + Math.floor(sh * 0.6))},${Math.max(6, baseB + Math.floor(sh * 0.35))})`;
+        cctx.fillRect(x, 0, 1, H);
+        const hv = Math.max(20, Math.min(240, 128 + Math.floor(wv * 42 + (rand() - 0.5) * 20)));
+        hctx.fillStyle = `rgb(${hv},${hv},${hv})`;
+        hctx.fillRect(x, 0, 1, H);
+      }
+
+      // Organic cathedral grain fibers
+      for (let i = 0; i < 1200; i++) {
+        const x = rand() * W, y = rand() * H, len = 40 + rand() * 240;
+        cctx.fillStyle = rand() > 0.32 ? 'rgba(34,15,5,0.28)' : 'rgba(156,102,52,0.16)';
+        cctx.fillRect(x, y, 1 + rand() * 1.4, len);
+      }
+
+      const map = new THREE.CanvasTexture(col);
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.wrapS = map.wrapT = THREE.RepeatWrapping;
+      map.anisotropy = 8;
+      const normalMap = heightCanvasToNormalTexture(hgt, 1.8, [1, 1]);
+      return { map, normalMap };
+    }
+
+    // Hyper-Realistic Kolhapur Black Cotton Soil PBR (Sampled from Photos 01 & 03!)
+    function makeBlackSoilPBR() {
+      const S = 1024;
+      const rand = mulberry32(55);
+      const col = document.createElement('canvas'); col.width = col.height = S;
+      const cctx = col.getContext('2d');
+      const hgt = document.createElement('canvas'); hgt.width = hgt.height = S;
+      const hctx = hgt.getContext('2d');
+
+      // Deep dark rich Kolhapur black-brown cotton soil (#38281c)
+      cctx.fillStyle = '#38281c';
+      cctx.fillRect(0, 0, S, S);
+      hctx.fillStyle = '#6f6f6f';
+      hctx.fillRect(0, 0, S, S);
+
+      // Broad dry vs moist earth patches
+      for (let i = 0; i < 550; i++) {
+        const x = rand() * S, y = rand() * S, rad = 28 + rand() * 130;
+        const warm = rand() > 0.42;
+        const g = cctx.createRadialGradient(x, y, 0, x, y, rad);
+        if (warm) {
+          g.addColorStop(0, `rgba(${78 + Math.floor(rand() * 28)},${60 + Math.floor(rand() * 20)},${44 + Math.floor(rand() * 16)},0.34)`);
+        } else {
+          g.addColorStop(0, `rgba(${32 + Math.floor(rand() * 16)},${23 + Math.floor(rand() * 12)},${17 + Math.floor(rand() * 10)},0.38)`);
+        }
+        g.addColorStop(1, 'rgba(56,40,28,0)');
+        cctx.fillStyle = g;
+        cctx.beginPath(); cctx.arc(x, y, rad, 0, Math.PI * 2); cctx.fill();
+      }
+
+      // Rich chunky cloddy crumbs & soil lumps
+      for (let i = 0; i < 16000; i++) {
+        const x = rand() * S, y = rand() * S;
+        const rx = 1.4 + rand() * 6.5;
+        const ry = rx * (0.55 + rand() * 0.65);
+        const ang = rand() * Math.PI;
+        const dark = rand() > 0.46;
+        const base = dark ? 22 + Math.floor(rand() * 28) : 68 + Math.floor(rand() * 44);
+        cctx.fillStyle = `rgba(${base + 14},${base + 5},${base - 6},0.65)`;
+        cctx.beginPath(); cctx.ellipse(x, y, rx, ry, ang, 0, Math.PI * 2); cctx.fill();
+
+        const hv = dark ? 25 + Math.floor(rand() * 45) : 145 + Math.floor(rand() * 105);
+        hctx.fillStyle = `rgba(${hv},${hv},${hv},0.65)`;
+        hctx.beginPath(); hctx.ellipse(x, y, rx, ry, ang, 0, Math.PI * 2); hctx.fill();
+      }
+
+      // Characteristic deep black-cotton shrinkage fissures
+      cctx.strokeStyle = 'rgba(18,12,9,0.58)';
+      hctx.strokeStyle = 'rgba(8,8,8,0.85)';
+      for (let i = 0; i < 240; i++) {
+        let x = rand() * S, y = rand() * S, ang = rand() * Math.PI * 2;
+        cctx.lineWidth = 0.8 + rand() * 1.9;
+        hctx.lineWidth = 1.2 + rand() * 2.4;
+        cctx.beginPath(); hctx.beginPath();
+        cctx.moveTo(x, y); hctx.moveTo(x, y);
+        for (let k = 0; k < 4; k++) {
+          ang += (rand() - 0.5) * 1.15;
+          const len = 8 + rand() * 24;
+          x += Math.cos(ang) * len; y += Math.sin(ang) * len;
+          cctx.lineTo(x, y); hctx.lineTo(x, y);
+        }
+        cctx.stroke(); hctx.stroke();
+      }
+
+      // Dry straw twigs & tiny basalt pebbles
+      for (let i = 0; i < 2600; i++) {
+        const x = rand() * S, y = rand() * S;
+        if (rand() > 0.42) {
+          const p = 95 + Math.floor(rand() * 58);
+          cctx.fillStyle = `rgba(${p},${p - 6},${p - 12},0.7)`;
+          cctx.fillRect(x, y, 2.0, 1.8);
+        } else {
+          cctx.save();
+          cctx.translate(x, y);
+          cctx.rotate(rand() * Math.PI);
+          cctx.fillStyle = `rgba(${138 + Math.floor(rand() * 38)},${120 + Math.floor(rand() * 28)},${74 + Math.floor(rand() * 22)},0.58)`;
+          cctx.fillRect(0, 0, 6 + rand() * 11, 1.1);
+          cctx.restore();
+        }
+      }
+
+      const map = new THREE.CanvasTexture(col);
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.wrapS = map.wrapT = THREE.RepeatWrapping;
+      map.repeat.set(16, 16);
+      map.anisotropy = 8;
+
+      const normalMap = heightCanvasToNormalTexture(hgt, 4.2, [16, 16]);
+      return { map, normalMap };
+    }
+
+    // Photorealistic Alpha-Cutout Wild Farm Grass Tuft Texture
+    function makeGrassTuftTexture() {
+      const W = 256, H = 256;
+      const rand = mulberry32(66);
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, W, H);
+
+      const colors = [
+        ['#424d23', '#6b7236'],
+        ['#4e5928', '#838246'],
+        ['#5c5c2d', '#9f8f56'],
+        ['#696336', '#b09d62'],
+        ['#3c4921', '#5f6c32']
+      ];
+
+      for (let i = 0; i < 42; i++) {
+        const bx = W * 0.5 + (rand() - 0.5) * 90;
+        const tipX = bx + (bx - W * 0.5) * (0.9 + rand() * 1.1) + (rand() - 0.5) * 65;
+        const tipY = H * (0.06 + rand() * 0.45);
+        const ctrlX = (bx + tipX) * 0.5 + (rand() - 0.5) * 28;
+        const ctrlY = (H + tipY) * 0.48;
+        const halfW = 2.6 + rand() * 3.8;
+        const pal = colors[Math.floor(rand() * colors.length)];
+
+        const g = ctx.createLinearGradient(bx, H, tipX, tipY);
+        g.addColorStop(0, pal[0]);
+        g.addColorStop(0.65, pal[1]);
+        g.addColorStop(1, '#b6a36c');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.moveTo(bx - halfW, H);
+        ctx.quadraticCurveTo(ctrlX - halfW * 0.35, ctrlY, tipX, tipY);
+        ctx.quadraticCurveTo(ctrlX + halfW * 0.35, ctrlY, bx + halfW, H);
+        ctx.closePath();
+        ctx.fill();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    // Photorealistic Distant Indian Neem/Babool Tree Alpha Sprite
+    function makeTreeSpriteTexture(seed) {
+      const S = 256;
+      const rand = mulberry32(seed);
+      const c = document.createElement('canvas'); c.width = c.height = S;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, S, S);
+
+      // Branching dark trunk
+      ctx.strokeStyle = '#4c463c';
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(S * 0.5, S * 0.98);
+      ctx.quadraticCurveTo(S * 0.48, S * 0.72, S * 0.5, S * 0.48);
+      ctx.stroke();
+
+      ctx.lineWidth = 5;
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(S * 0.5, S * 0.62);
+        ctx.quadraticCurveTo(S * 0.5 + side * 26, S * 0.5, S * 0.5 + side * 52, S * 0.4);
+        ctx.stroke();
+      }
+
+      // Feathery mottled olive foliage clusters
+      const greens = ['#57644b', '#637155', '#4c5941', '#707d60', '#48543d'];
+      for (let i = 0; i < 240; i++) {
+        const ang = rand() * Math.PI * 2;
+        const dist = Math.pow(rand(), 0.65) * 86;
+        const x = S * 0.5 + Math.cos(ang) * dist * 1.1;
+        const y = S * 0.42 + Math.sin(ang) * dist * 0.64;
+        const r = 6 + rand() * 14;
+        ctx.fillStyle = greens[Math.floor(rand() * greens.length)];
+        ctx.globalAlpha = 0.72 + rand() * 0.28;
+        ctx.beginPath();
+        ctx.ellipse(x, y, r * 1.2, r * 0.85, rand() * Math.PI, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    // ---------------------------------------------------------
+    // Materials (Color-Matched Directly to Generated Photos!)
+    // ---------------------------------------------------------
+    const plasterPBR = makeLimePlasterPBR();
+    const whiteWallMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      map: plasterPBR.map,
+      normalMap: plasterPBR.normalMap,
+      normalScale: new THREE.Vector2(0.45, 0.45),
+      roughness: 0.92,
+      metalness: 0.0
+    });
+
+    const whiteTrimMat = new THREE.MeshStandardMaterial({
+      color: 0xefede8,
+      normalMap: plasterPBR.normalMap,
+      normalScale: new THREE.Vector2(0.28, 0.28),
+      roughness: 0.86,
+      metalness: 0.0
+    });
+
+    // RAW WEATHERED CEMENT-GREY FOUNDATION (Exact Match to Photos 01 & 03!)
+    const plinthPBR = makeRawCementPlinthPBR();
+    const plinthMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      map: plinthPBR.map,
+      normalMap: plinthPBR.normalMap,
+      normalScale: new THREE.Vector2(0.75, 0.75),
+      roughnessMap: plinthPBR.roughnessMap,
+      roughness: 0.94,
+      metalness: 0.0
+    });
+
+    // Concrete portico steps (slightly warmer weathered cement treads/risers matching Photo 01!)
+    const stepTreadMat = new THREE.MeshStandardMaterial({
+      color: 0xa29d93,
+      normalMap: plasterPBR.normalMap,
+      normalScale: new THREE.Vector2(0.45, 0.45),
+      roughness: 0.88,
+      metalness: 0.0
+    });
+    const stepRiserMat = new THREE.MeshStandardMaterial({
+      color: 0x807c73,
+      normalMap: plasterPBR.normalMap,
+      normalScale: new THREE.Vector2(0.5, 0.5),
+      roughness: 0.92,
+      metalness: 0.0
+    });
+
+    const cementFloorPBR = makeCementFloorPBR();
+    const floorConcreteMat = new THREE.MeshPhysicalMaterial({
+      color: 0xffffff,
+      map: cementFloorPBR.map,
+      normalMap: cementFloorPBR.normalMap,
+      normalScale: new THREE.Vector2(0.24, 0.24),
+      roughnessMap: cementFloorPBR.roughnessMap,
+      roughness: 1.0,
+      clearcoat: 0.34,
+      clearcoatRoughness: 0.28,
+      clearcoatNormalMap: cementFloorPBR.normalMap,
+      clearcoatNormalScale: new THREE.Vector2(0.14, 0.14),
+      envMapIntensity: 0.95,
+      metalness: 0.02
+    });
+
+    const stageTopMat = new THREE.MeshPhysicalMaterial({
+      color: 0xd6d2c8,
+      map: cementFloorPBR.map,
+      normalMap: cementFloorPBR.normalMap,
+      normalScale: new THREE.Vector2(0.18, 0.18),
+      roughnessMap: cementFloorPBR.roughnessMap,
+      roughness: 1.0,
+      clearcoat: 0.22,
+      clearcoatRoughness: 0.34,
+      envMapIntensity: 0.72,
+      metalness: 0.01
+    });
+
+    const stageMat = new THREE.MeshStandardMaterial({
+      color: 0xefede8,
+      map: plasterPBR.map,
+      normalMap: plasterPBR.normalMap,
+      normalScale: new THREE.Vector2(0.35, 0.35),
+      roughness: 0.78,
+      metalness: 0.01
+    });
+
+    const roofSlabMat = new THREE.MeshStandardMaterial({
+      color: 0xaca9a0,
+      normalMap: plinthPBR.normalMap,
+      normalScale: new THREE.Vector2(0.55, 0.55),
+      roughness: 0.96,
+      metalness: 0.0
+    });
+
+    const teakDoorPBR = makeTeakWoodPBR(true);
+    const teakDoorMat = new THREE.MeshStandardMaterial({
+      color: 0xb68d68,
+      map: teakDoorPBR.map,
+      normalMap: teakDoorPBR.normalMap,
+      normalScale: new THREE.Vector2(0.62, 0.62),
+      roughness: 0.48,
+      metalness: 0.04
+    });
+
+    const teakPanelMat = new THREE.MeshStandardMaterial({
+      color: 0xa67c57,
+      map: teakDoorPBR.map,
+      normalMap: teakDoorPBR.normalMap,
+      normalScale: new THREE.Vector2(0.58, 0.58),
+      roughness: 0.52,
+      metalness: 0.04
+    });
+
+    const teakWinPBR = makeTeakWoodPBR(false);
+    const teakWinMat = new THREE.MeshStandardMaterial({
+      color: 0xc2976e,
+      map: teakWinPBR.map,
+      normalMap: teakWinPBR.normalMap,
+      normalScale: new THREE.Vector2(0.5, 0.5),
+      roughness: 0.46,
+      metalness: 0.04
+    });
+
+    const teakDeepMat = new THREE.MeshStandardMaterial({
+      color: 0x6c4324,
+      map: teakDoorPBR.map,
+      normalMap: teakDoorPBR.normalMap,
+      normalScale: new THREE.Vector2(0.65, 0.65),
+      roughness: 0.54,
+      metalness: 0.04
+    });
+
+    const darkMetalMat = new THREE.MeshStandardMaterial({
+      color: 0x262523,
+      roughness: 0.42,
+      metalness: 0.78
+    });
+
+    const brassMat = new THREE.MeshStandardMaterial({
+      color: 0xb18d49,
+      roughness: 0.3,
+      metalness: 0.9
+    });
+
+    // Architectural clear reflective glass (mirrors sky/horizon/trees outdoors like Photos 01 & 03, clear indoors like Photo 02!)
+    const glassMat = new THREE.MeshPhysicalMaterial({
+      color: 0x4b5c63,
+      transparent: true,
+      opacity: 0.34,
+      roughness: 0.03,
+      metalness: 0.14,
+      reflectivity: 1.0,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.03,
+      ior: 1.52,
+      envMapIntensity: 2.25,
+      side: THREE.DoubleSide
+    });
+
+    const fencePostMat = new THREE.MeshStandardMaterial({
+      color: 0x7c7b75,
+      normalMap: plinthPBR.normalMap,
+      normalScale: new THREE.Vector2(0.9, 0.9),
+      roughness: 0.97,
+      metalness: 0.0
+    });
+
+    const wireMat = new THREE.MeshStandardMaterial({
+      color: 0x5d6062,
+      roughness: 0.48,
+      metalness: 0.78
+    });
+
+    const aoStripMat = new THREE.MeshBasicMaterial({
+      map: aoGradTex,
+      transparent: true,
+      opacity: 0.34,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      polygonOffset: true,
+      polygonOffsetFactor: -1
+    });
+
+    const aoSoftStripMat = new THREE.MeshBasicMaterial({
+      map: aoSoftTex,
+      transparent: true,
+      opacity: 0.28,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      polygonOffset: true,
+      polygonOffsetFactor: -1
+    });
+
+    function addBox(parent, w, h, d, x, y, z, mat, castShadow = true, receiveShadow = true) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      m.position.set(x, y, z);
+      m.castShadow = castShadow;
+      m.receiveShadow = receiveShadow;
+      parent.add(m);
+      return m;
+    }
+
+    // Contact AO strip helper (adds huge photographic grounding at wall/roof/floor/chajja seams!)
+    function addAOStrip(parent, w, h, x, y, z, rotX, rotY, rotZ, opacity = 0.32, soft = false) {
+      const mat = soft ? aoSoftStripMat.clone() : aoStripMat.clone();
+      mat.opacity = opacity;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+      m.position.set(x, y, z);
+      m.rotation.set(rotX, rotY, rotZ);
+      parent.add(m);
+      return m;
+    }
+
+    // ---------------------------------------------------------
+    // Sky Dome Shader + Sky-Matched PMREM Environment Map
+    // ---------------------------------------------------------
+    const skyUniforms = {
+      topColor: { value: new THREE.Color(0xa6bfd6) },
+      horizonColor: { value: new THREE.Color(0xdad9de) },
+      bottomColor: { value: new THREE.Color(0x5a4c3c) },
+      sunDir: { value: new THREE.Vector3(0.55, 0.42, 0.72).normalize() },
+      sunColor: { value: new THREE.Color(0xfff1d8) }
+    };
+
+    const skyMat = new THREE.ShaderMaterial({
+      uniforms: skyUniforms,
+      side: THREE.BackSide,
+      depthWrite: false,
+      vertexShader: `
+        varying vec3 vWorldPos;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 topColor;
+        uniform vec3 horizonColor;
+        uniform vec3 bottomColor;
+        uniform vec3 sunDir;
+        uniform vec3 sunColor;
+        varying vec3 vWorldPos;
+        float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
+        float noise(vec2 p) {
+          vec2 i = floor(p); vec2 f = fract(p);
+          f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+                     mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+        }
+        void main() {
+          vec3 d = normalize(vWorldPos);
+          vec3 col;
+          if (d.y >= 0.0) {
+            col = mix(horizonColor, topColor, pow(d.y, 0.52));
+            // Subtle hazy Maharashtra morning cirrus wisps
+            vec2 uv = d.xz / (d.y + 0.35);
+            float cl = noise(uv * 1.9) * 0.6 + noise(uv * 4.2) * 0.4;
+            col = mix(col, vec3(0.95, 0.94, 0.92), smoothstep(0.56, 0.85, cl) * smoothstep(0.02, 0.25, d.y) * 0.2);
+          } else {
+            col = mix(horizonColor, bottomColor, clamp(-d.y * 4.0, 0.0, 1.0));
+          }
+          float sDot = max(dot(d, normalize(sunDir)), 0.0);
+          col += sunColor * pow(sDot, 10.0) * 0.16;
+          col += sunColor * smoothstep(0.996, 0.9994, sDot) * 0.55;
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `
+    });
+    const skyMesh = new THREE.Mesh(new THREE.SphereGeometry(360, 40, 24), skyMat);
+    scene.add(skyMesh);
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    pmrem.compileEquirectangularShader();
+    let currentEnvRT = null;
+    function updateSkyEnvironment() {
+      const envScene = new THREE.Scene();
+      const envSky = new THREE.Mesh(new THREE.SphereGeometry(28, 32, 20), skyMat);
+      envScene.add(envSky);
+
+      // Add dark warm soil ground plane & distant green treeline silhouette into reflection probe
+      // so the window glass genuinely mirrors sky, trees & farm ground just like Photos 01 & 03!
+      const envGround = new THREE.Mesh(
+        new THREE.CircleGeometry(24, 32),
+        new THREE.MeshBasicMaterial({ color: 0x3b2c20 })
+      );
+      envGround.rotation.x = -Math.PI / 2;
+      envGround.position.y = -2.2;
+      envScene.add(envGround);
+
+      const envCrop = new THREE.Mesh(
+        new THREE.RingGeometry(10, 26, 32),
+        new THREE.MeshBasicMaterial({ color: 0x5c6a47 })
+      );
+      envCrop.rotation.x = -Math.PI / 2;
+      envCrop.position.y = -2.1;
+      envScene.add(envCrop);
+
+      const treeBandMat = new THREE.MeshBasicMaterial({ color: 0x4b5740, side: THREE.DoubleSide });
+      const rng = mulberry32(4242);
+      for (let i = 0; i < 24; i++) {
+        const a = (i / 24) * Math.PI * 2 + (rng() - 0.5) * 0.14;
+        const r = 16 + rng() * 6;
+        const blob = new THREE.Mesh(new THREE.SphereGeometry(1.4 + rng() * 2.1, 8, 6), treeBandMat);
+        blob.position.set(Math.cos(a) * r, -0.6 + rng() * 0.8, Math.sin(a) * r);
+        blob.scale.set(1.25, 0.72, 1.0);
+        envScene.add(blob);
+      }
+
+      const rt = pmrem.fromScene(envScene, 0.025);
+      if (currentEnvRT) currentEnvRT.dispose();
+      currentEnvRT = rt;
+      scene.environment = rt.texture;
+      scene.environmentIntensity = 0.72;
+    }
+
+    // Real-time soft warm interior daylight bounce (simulates global illumination inside the white hall like Photo 02!)
+    const indoorBounceA = new THREE.PointLight(0xfff1dc, 18, 36, 1.45);
+    indoorBounceA.position.set(-9.5, 6.2, 6.5);
+    scene.add(indoorBounceA);
+    const indoorBounceB = new THREE.PointLight(0xfff1dc, 16, 36, 1.45);
+    indoorBounceB.position.set(0.5, 6.2, 6.5);
+    scene.add(indoorBounceB);
+    const indoorCeilingFill = new THREE.PointLight(0xeae6de, 12, 42, 1.35);
+    indoorCeilingFill.position.set(-8.0, 12.8, 0.0);
+    scene.add(indoorCeilingFill);
+
+    // Subtle photographic post-processing pipeline (crisp sunlight glint bloom + ACES filmic OutputPass)
+    const composer = new EffectComposer(renderer);
+    composer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    composer.setSize(window.innerWidth, window.innerHeight);
+    composer.addPass(new RenderPass(scene, camera));
+    const bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(window.innerWidth, window.innerHeight),
+      0.085, // very delicate photographic highlight bloom (zero dreamy haze!)
+      0.32,
+      1.04   // ONLY affects brightest sunlit highlights & window sky glints
+    );
+    composer.addPass(bloomPass);
+    composer.addPass(new OutputPass());
+
+    // ---------------------------------------------------------
+    // Photographic Lighting Setup (4096Ã—4096 crisp-soft sun shadows!)
+    // ---------------------------------------------------------
+    const hemiLight = new THREE.HemisphereLight(0xd5e3f0, 0x5c4734, 0.72);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(0xfff0d6, 2.3);
+    sunLight.position.set(-48, 30, 52); // Morning raking light matching Photo 01 & Photo 02!
+    sunLight.castShadow = true;
+    const shadowRes = isMobile ? 2048 : 4096;
+    sunLight.shadow.mapSize.set(shadowRes, shadowRes);
+    sunLight.shadow.camera.left = -46;
+    sunLight.shadow.camera.right = 46;
+    sunLight.shadow.camera.top = 34;
+    sunLight.shadow.camera.bottom = -34;
+    sunLight.shadow.camera.near = 6;
+    sunLight.shadow.camera.far = 160;
+    sunLight.shadow.bias = -0.00028;
+    sunLight.shadow.normalBias = 0.032;
+    sunLight.shadow.radius = 2.4;
+    scene.add(sunLight);
+
+    const bounceLight = new THREE.DirectionalLight(0xbccfe2, 0.36);
+    bounceLight.position.set(42, 16, -34);
+    scene.add(bounceLight);
+
+    const lightPresets = [
+      {
+        name: 'Morning',
+        sunPos: [-48, 29, 50], // Lit front-left wall + soft natural shadow on right side wall (matches Photo 01!)
+        sunColor: 0xfff0d4,
+        sunIntensity: 2.35,
+        hemiTop: 0xd5e3f0,
+        hemiBottom: 0x5c4734,
+        hemiIntensity: 0.74,
+        skyTop: 0x9cb8d2,
+        skyHorizon: 0xdad9de,
+        fogColor: 0xd7dce0,
+        exposure: 1.04
+      },
+      {
+        name: 'Golden',
+        sunPos: [-58, 16, 36],
+        sunColor: 0xffc688,
+        sunIntensity: 2.45,
+        hemiTop: 0xc2cde0,
+        hemiBottom: 0x5a402c,
+        hemiIntensity: 0.58,
+        skyTop: 0x6180a8,
+        skyHorizon: 0xecd0b6,
+        fogColor: 0xe6cdb6,
+        exposure: 1.05
+      },
+      {
+        name: 'Midday',
+        sunPos: [14, 64, 30],
+        sunColor: 0xffffff,
+        sunIntensity: 2.4,
+        hemiTop: 0xdfe9f5,
+        hemiBottom: 0x615446,
+        hemiIntensity: 0.78,
+        skyTop: 0x7da4cb,
+        skyHorizon: 0xe2e8ee,
+        fogColor: 0xdfe5ea,
+        exposure: 0.96
+      }
+    ];
+    let currentLightIdx = 0;
+
+    function applyLightPreset(idx) {
+      const p = lightPresets[idx];
+      sunLight.position.set(...p.sunPos);
+      sunLight.color.setHex(p.sunColor);
+      sunLight.intensity = p.sunIntensity;
+      hemiLight.color.setHex(p.hemiTop);
+      hemiLight.groundColor.setHex(p.hemiBottom);
+      hemiLight.intensity = p.hemiIntensity;
+      skyUniforms.topColor.value.setHex(p.skyTop);
+      skyUniforms.horizonColor.value.setHex(p.skyHorizon);
+      skyUniforms.sunDir.value.set(...p.sunPos).normalize();
+      skyUniforms.sunColor.value.setHex(p.sunColor);
+      scene.background.setHex(p.skyHorizon);
+      renderer.toneMappingExposure = p.exposure;
+      document.getElementById('btn-light').textContent = `Light: ${p.name}`;
+      updateSkyEnvironment();
+    }
+
+    // ---------------------------------------------------------
+    // Environment: Kolhapur Black Soil, 3D Clods, Wild Grass Tufts, Distant Crop Fields & Real Branching Trees
+    // ---------------------------------------------------------
+    const soilPBR = makeBlackSoilPBR();
+    const terrainGeo = new THREE.PlaneGeometry(360, 360, 96, 96);
+    terrainGeo.rotateX(-Math.PI / 2);
+    const tPos = terrainGeo.attributes.position;
+    const tRand = mulberry32(707);
+    for (let i = 0; i < tPos.count; i++) {
+      const x = tPos.getX(i);
+      const z = tPos.getZ(i);
+      const padDist = Math.max(0, Math.hypot((x - 4) / 36, (z - 2) / 26) - 1);
+      const micro =
+        Math.sin(x * 0.19) * Math.cos(z * 0.17) * 0.12 +
+        Math.sin(x * 0.43 + z * 0.31) * 0.05 +
+        (tRand() - 0.5) * 0.06;
+      const macro =
+        Math.sin(x * 0.032) * Math.cos(z * 0.038) * 1.15 +
+        Math.sin(x * 0.065) * 0.3;
+      const y = (micro + macro) * Math.min(1, padDist * 1.5);
+      tPos.setY(i, y - 0.02);
+    }
+    terrainGeo.computeVertexNormals();
+    const terrain = new THREE.Mesh(
+      terrainGeo,
+      new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        map: soilPBR.map,
+        normalMap: soilPBR.normalMap,
+        normalScale: new THREE.Vector2(1.1, 1.1),
+        roughness: 0.98,
+        metalness: 0.0
+      })
+    );
+    terrain.receiveShadow = true;
+    scene.add(terrain);
+
+    // Real 3D instanced soil clods & basalt stones in foreground/around foundation (huge realism boost!)
+    function addSoilClods() {
+      const geo = new THREE.DodecahedronGeometry(0.18, 0);
+      const posAttr = geo.attributes.position;
+      const r = mulberry32(777);
+      for (let i = 0; i < posAttr.count; i++) {
+        posAttr.setXYZ(
+          i,
+          posAttr.getX(i) * (0.85 + r() * 0.4),
+          posAttr.getY(i) * (0.55 + r() * 0.35),
+          posAttr.getZ(i) * (0.85 + r() * 0.4)
+        );
+      }
+      geo.computeVertexNormals();
+      const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.98, metalness: 0.0 });
+      const count = 900;
+      const inst = new THREE.InstancedMesh(geo, mat, count);
+      const dummy = new THREE.Object3D();
+      const palette = [
+        new THREE.Color(0x2f2116),
+        new THREE.Color(0x3f2d1f),
+        new THREE.Color(0x4c3726),
+        new THREE.Color(0x5c4634),
+        new THREE.Color(0x58534d) // tiny basalt pebble
+      ];
+
+      let placed = 0;
+      for (let attempt = 0; attempt < 2200 && placed < count; attempt++) {
+        const x = (r() - 0.48) * 98;
+        const z = (r() - 0.48) * 86;
+        if (x > -20.5 && x < 20.5 && z > -12.3 && z < 12.3) continue;
+        if (x > 19.7 && x < 30.5 && z > -9.9 && z < -2.1) continue;
+        if (x > 7.4 && x < 17.6 && z > 11.5 && z < 25.5) continue;
+
+        const sc = 0.55 + r() * 1.95;
+        dummy.position.set(x, sc * 0.045, z);
+        dummy.rotation.set(r() * 3, r() * 6, r() * 3);
+        dummy.scale.set(sc * (0.9 + r() * 0.5), sc * (0.45 + r() * 0.35), sc * (0.9 + r() * 0.5));
+        dummy.updateMatrix();
+        inst.setMatrixAt(placed, dummy.matrix);
+        inst.setColorAt(placed, palette[Math.floor(r() * palette.length)]);
+        placed++;
+      }
+      inst.count = placed;
+      inst.castShadow = true;
+      inst.receiveShadow = true;
+      scene.add(inst);
+    }
+    addSoilClods();
+
+    // Realistic alpha-cutout crossed wild farm grass tufts (swaying gently in morning breeze!)
+    const grassTex = makeGrassTuftTexture();
+    const grassMat = new THREE.MeshStandardMaterial({
+      map: grassTex,
+      alphaTest: 0.38,
+      roughness: 0.9,
+      metalness: 0.0,
+      side: THREE.DoubleSide
+    });
+    const grassGroups = [];
+
+    function addWildGrass() {
+      const rand = mulberry32(999);
+      const planeGeo = new THREE.PlaneGeometry(1.7, 1.35);
+      planeGeo.translate(0, 0.62, 0);
+
+      // Build sparse realistic clusters matching Photos 01 & 03
+      const tufts = [];
+      const addCluster = (cx, cz, count, spread, minS, maxS) => {
+        for (let i = 0; i < count; i++) {
+          const ang = rand() * Math.PI * 2;
+          const dist = Math.pow(rand(), 0.75) * spread;
+          const x = cx + Math.cos(ang) * dist;
+          const z = cz + Math.sin(ang) * dist;
+          if (x > -20.2 && x < 20.2 && z > -11.9 && z < 11.9) continue;
+          if (x > 19.8 && x < 30.2 && z > -9.6 && z < -2.4) continue;
+          if (x > 7.8 && x < 17.2 && z > 11.6 && z < 25.2) continue;
+          tufts.push({ x, z, s: minS + rand() * (maxS - minS), rot: rand() * Math.PI });
+        }
+      };
+
+      // Along the 4 ft foundation base & portico steps (sparse natural patches!)
+      const edgePts = [
+        [-20.8, 12.6], [-17.4, 12.9], [-13.6, 13.4], [-9.2, 13.2], [-4.4, 13.6],
+        [0.4, 13.1], [5.2, 13.6], [7.2, 19.5], [6.6, 23.8], [18.4, 18.8],
+        [18.8, 23.4], [19.5, 13.1], [21.1, 8.8], [21.4, 3.0], [21.8, -1.6],
+        [27.2, -1.8], [30.9, -4.4], [31.2, -8.5], [24.2, -10.5], [16.5, -12.8],
+        [9.0, -13.1], [1.2, -12.8], [-6.8, -13.2], [-14.2, -12.9], [-20.8, -9.8],
+        [-21.4, -3.2], [-21.1, 4.8]
+      ];
+      for (const [ex, ez] of edgePts) addCluster(ex, ez, 4 + Math.floor(rand() * 5), 2.1, 0.55, 1.3);
+
+      // Along the concrete-post wire fencing
+      for (let x = -40; x <= 48; x += 2.8 + rand() * 2.5) {
+        addCluster(x, -24.5 + (rand() - 0.5) * 2.2, 4 + Math.floor(rand() * 4), 2.0, 0.7, 1.55);
+      }
+
+      // Very sparse scattered clumps in the open black soil yard
+      for (let i = 0; i < 42; i++) {
+        const x = (rand() - 0.45) * 84;
+        const z = (rand() - 0.45) * 68;
+        if (Math.abs(x - 12.5) < 7 && z > 20 && z < 36) continue;
+        addCluster(x, z, 2 + Math.floor(rand() * 3), 1.4, 0.45, 0.95);
+      }
+
+      // Crossed double planes per tuft (3D look from every angle)
+      const matrices = [];
+      const dummy = new THREE.Object3D();
+      for (const t of tufts) {
+        for (let p = 0; p < 2; p++) {
+          dummy.position.set(t.x, -0.04, t.z);
+          dummy.rotation.set(0, t.rot + p * (Math.PI / 2), 0);
+          dummy.scale.set(t.s * (0.9 + rand() * 0.25), t.s * (0.85 + rand() * 0.3), t.s);
+          dummy.updateMatrix();
+          matrices.push(dummy.matrix.clone());
+        }
+      }
+
+      const inst = new THREE.InstancedMesh(planeGeo, grassMat, matrices.length);
+      for (let i = 0; i < matrices.length; i++) inst.setMatrixAt(i, matrices[i]);
+      inst.instanceMatrix.needsUpdate = true;
+      inst.castShadow = false;
+      inst.receiveShadow = true;
+      scene.add(inst);
+      grassGroups.push(inst);
+    }
+    addWildGrass();
+
+    // Distant hazy sugarcane/crop fields & real alpha-textured Indian Neem/Babool trees!
+    function addDistantFarmland() {
+      const rand = mulberry32(1313);
+      // Soft green field band circling way out past the plot (matches Photos 01 & 03 horizon!)
+      const fieldMat = new THREE.MeshStandardMaterial({
+        color: 0x6f7a53,
+        roughness: 1.0,
+        metalness: 0.0
+      });
+      const fieldRing = new THREE.Mesh(new THREE.RingGeometry(64, 155, 64), fieldMat);
+      fieldRing.rotation.x = -Math.PI / 2;
+      fieldRing.position.y = 0.2;
+      scene.add(fieldRing);
+
+      // Realistic distant branching trees (crossed sprite planes with Neem foliage alpha)
+      const treeTexA = makeTreeSpriteTexture(21);
+      const treeTexB = makeTreeSpriteTexture(22);
+      const treeMatA = new THREE.MeshBasicMaterial({ map: treeTexA, alphaTest: 0.4, side: THREE.DoubleSide, fog: false });
+      const treeMatB = new THREE.MeshBasicMaterial({ map: treeTexB, alphaTest: 0.4, side: THREE.DoubleSide, fog: false });
+
+      const treeGeo = new THREE.PlaneGeometry(1, 1);
+      treeGeo.translate(0, 0.48, 0);
+
+      for (let i = 0; i < 34; i++) {
+        const ang = (i / 34) * Math.PI * 2 + (rand() - 0.5) * 0.14;
+        const dist = 76 + rand() * 58;
+        const x = Math.cos(ang) * dist;
+        const z = Math.sin(ang) * dist;
+        const h = 11 + rand() * 14;
+        const w = h * (0.95 + rand() * 0.3);
+        const mat = i % 2 === 0 ? treeMatA : treeMatB;
+        for (let c = 0; c < 2; c++) {
+          const m = new THREE.Mesh(treeGeo, mat);
+          m.position.set(x, 0, z);
+          m.scale.set(w, h, 1);
+          m.rotation.y = ang + c * Math.PI * 0.5;
+          scene.add(m);
+        }
+      }
+    }
+    addDistantFarmland();
+
+    // ---------------------------------------------------------
+    // Architectural Constants (1 unit = 1 foot, exact from sketch!)
+    // ---------------------------------------------------------
+    const HALL_W = 40.0;      // X: -20 to +20
+    const HALL_D = 23.5;      // Z: -11.75 to +11.75
+    const T = 0.78;           // Authentic 9-inch masonry wall
+    const PLINTH_H = 4.0;     // 4 ft raw cement-grey raised foundation
+    const WALL_H = 12.0;      // 12 ft wall height above foundation
+    const ROOF_Y = PLINTH_H + WALL_H; // 16.0 ft
+
+    const WIN_W = 5.0;
+    const WIN_H = 5.0;
+    const WIN_SILL = PLINTH_H + 3.0;  // 7.0 ft
+    const WIN_HEAD = WIN_SILL + WIN_H; // 12.0 ft (aligned with 8 ft door lintel!)
+    const WIN_XS = [-10.0, 0.25];
+
+    const DOOR_W = 6.0;
+    const DOOR_H = 8.0;
+    const DOOR_CX = 12.25;
+
+    const PORTICO_W = 9.4;
+    const PORTICO_D = 6.0;            // Exact 6 ft deep
+    const PORTICO_H = 8.0;            // Exact 8 ft height
+
+    const SMALL_L = 10.0;             // Exact 10 ft projection on right wall
+    const SMALL_W = 7.0;              // Exact 7 ft width
+    const SMALL_Z0 = -9.5;
+    const SMALL_Z1 = SMALL_Z0 + SMALL_W;
+    const SMALL_ZC = (SMALL_Z0 + SMALL_Z1) / 2; // -6.0
+    const SMALL_H = 9.5;
+    const INNER_DOOR_W = 3.5;
+    const INNER_DOOR_H = 7.0;
+
+    const STAGE_DEPTH = 5.5;
+    const STAGE_H = 3.0;
+
+    const building = new THREE.Group();
+    scene.add(building);
+
+    // ---------------------------------------------------------
+    // 1. Raw Cement-Grey 4 ft Foundation / Plinth + Ground AO
+    // ---------------------------------------------------------
+    addBox(building, HALL_W + 0.16, PLINTH_H, HALL_D + 0.16, 0, PLINTH_H / 2, 0, plinthMat);
+    // Crisp white plastered coping band right at top of grey concrete foundation (top at y = 4.00, below visible floor!)
+    addBox(building, HALL_W + 0.56, 0.34, HALL_D + 0.56, 0, PLINTH_H - 0.17, 0, whiteTrimMat);
+    // Main hall seamless hand-troweled Indian IPS cement floor (top cleanly visible at y = 4.04!)
+    addBox(building, HALL_W - T * 2 + 0.12, 0.08, HALL_D - T * 2 + 0.12, 0, PLINTH_H, 0, floorConcreteMat, false, true);
+
+    // Small Room foundation
+    addBox(building, SMALL_L + 0.08, PLINTH_H, SMALL_W + 0.16, HALL_W / 2 + SMALL_L / 2, PLINTH_H / 2, SMALL_ZC, plinthMat);
+    addBox(building, SMALL_L + 0.36, 0.34, SMALL_W + 0.52, HALL_W / 2 + SMALL_L / 2 + 0.06, PLINTH_H - 0.17, SMALL_ZC, whiteTrimMat);
+    addBox(building, SMALL_L - T + 0.12, 0.08, SMALL_W - T * 2 + 0.12, HALL_W / 2 + (SMALL_L - T) / 2, PLINTH_H, SMALL_ZC, floorConcreteMat, false, true);
+
+    // Portico foundation plinth
+    addBox(building, PORTICO_W, PLINTH_H, PORTICO_D, DOOR_CX, PLINTH_H / 2, HALL_D / 2 + PORTICO_D / 2, plinthMat);
+    addBox(building, PORTICO_W + 0.42, 0.32, PORTICO_D + 0.38, DOOR_CX, PLINTH_H - 0.16, HALL_D / 2 + PORTICO_D / 2 + 0.02, whiteTrimMat);
+    addBox(building, PORTICO_W - 0.04, 0.08, PORTICO_D - 0.04, DOOR_CX, PLINTH_H, HALL_D / 2 + PORTICO_D / 2, stepTreadMat, false, true);
+
+    // Grounded Contact AO strips hugging soil along bottom of entire plinth
+    const groundY = 0.02;
+    addAOStrip(building, HALL_W + 2.6, 2.2, 0, groundY, HALL_D / 2 + 1.1, -Math.PI / 2, 0, 0, 0.38, true);
+    addAOStrip(building, HALL_W + 2.6, 2.2, 0, groundY, -HALL_D / 2 - 1.1, -Math.PI / 2, 0, Math.PI, 0.38, true);
+    addAOStrip(building, HALL_D + 2.6, 2.2, -HALL_W / 2 - 1.1, groundY, 0, -Math.PI / 2, 0, -Math.PI / 2, 0.38, true);
+    addAOStrip(building, HALL_D + 2.6, 2.2, HALL_W / 2 + 1.1, groundY, 0, -Math.PI / 2, 0, Math.PI / 2, 0.34, true);
+
+    // ---------------------------------------------------------
+    // 2. Main Hall Lime-Plastered White Walls
+    // ---------------------------------------------------------
+    function buildHorizontalWallWithOpenings(zCenter, openings) {
+      let cursor = -HALL_W / 2;
+      for (const op of openings) {
+        if (op.x0 > cursor) {
+          const segW = op.x0 - cursor;
+          addBox(building, segW, WALL_H, T, cursor + segW / 2, PLINTH_H + WALL_H / 2, zCenter, whiteWallMat);
+        }
+        const ow = op.x1 - op.x0;
+        const ocx = (op.x0 + op.x1) / 2;
+        if (op.y0 > PLINTH_H) {
+          const sh = op.y0 - PLINTH_H;
+          addBox(building, ow, sh, T, ocx, PLINTH_H + sh / 2, zCenter, whiteWallMat);
+        }
+        if (op.y1 < ROOF_Y) {
+          const hh = ROOF_Y - op.y1;
+          addBox(building, ow, hh, T, ocx, op.y1 + hh / 2, zCenter, whiteWallMat);
+        }
+        cursor = op.x1;
+      }
+      if (cursor < HALL_W / 2) {
+        const segW = HALL_W / 2 - cursor;
+        addBox(building, segW, WALL_H, T, cursor + segW / 2, PLINTH_H + WALL_H / 2, zCenter, whiteWallMat);
+      }
+    }
+
+    // Front wall (+Z): 2 windows + 1 big teak double door
+    buildHorizontalWallWithOpenings(HALL_D / 2 - T / 2, [
+      { x0: WIN_XS[0] - WIN_W / 2, x1: WIN_XS[0] + WIN_W / 2, y0: WIN_SILL, y1: WIN_HEAD },
+      { x0: WIN_XS[1] - WIN_W / 2, x1: WIN_XS[1] + WIN_W / 2, y0: WIN_SILL, y1: WIN_HEAD },
+      { x0: DOOR_CX - DOOR_W / 2, x1: DOOR_CX + DOOR_W / 2, y0: PLINTH_H, y1: PLINTH_H + DOOR_H }
+    ]);
+
+    // Back wall (-Z): 2 windows (aligned for natural cross-ventilation)
+    buildHorizontalWallWithOpenings(-HALL_D / 2 + T / 2, [
+      { x0: WIN_XS[0] - WIN_W / 2, x1: WIN_XS[0] + WIN_W / 2, y0: WIN_SILL, y1: WIN_HEAD },
+      { x0: WIN_XS[1] - WIN_W / 2, x1: WIN_XS[1] + WIN_W / 2, y0: WIN_SILL, y1: WIN_HEAD }
+    ]);
+
+    // Left end wall (-X, prayer stage wall)
+    addBox(building, T, WALL_H, HALL_D - T * 2, -HALL_W / 2 + T / 2, PLINTH_H + WALL_H / 2, 0, whiteWallMat);
+
+    // Right end wall (+X, solid outside with doorway to small room!)
+    const rightX = HALL_W / 2 - T / 2;
+    const zMinIn = -HALL_D / 2 + T;
+    const zMaxIn = HALL_D / 2 - T;
+    const dz0 = SMALL_ZC - INNER_DOOR_W / 2;
+    const dz1 = SMALL_ZC + INNER_DOOR_W / 2;
+    addBox(building, T, WALL_H, dz0 - zMinIn, rightX, PLINTH_H + WALL_H / 2, zMinIn + (dz0 - zMinIn) / 2, whiteWallMat);
+    addBox(building, T, ROOF_Y - (PLINTH_H + INNER_DOOR_H), INNER_DOOR_W, rightX, PLINTH_H + INNER_DOOR_H + (ROOF_Y - (PLINTH_H + INNER_DOOR_H)) / 2, SMALL_ZC, whiteWallMat);
+    addBox(building, T, WALL_H, zMaxIn - dz1, rightX, PLINTH_H + WALL_H / 2, dz1 + (zMaxIn - dz1) / 2, whiteWallMat);
+
+    // Small Room walls (10 ft Ã— 7 ft attached on right side wall)
+    const srXOut = HALL_W / 2 + SMALL_L;
+    addBox(building, T, SMALL_H, SMALL_W, srXOut - T / 2, PLINTH_H + SMALL_H / 2, SMALL_ZC, whiteWallMat);
+    addBox(building, SMALL_L - T, SMALL_H, T, HALL_W / 2 + (SMALL_L - T) / 2, PLINTH_H + SMALL_H / 2, SMALL_Z0 + T / 2, whiteWallMat);
+    addBox(building, SMALL_L - T, SMALL_H, T, HALL_W / 2 + (SMALL_L - T) / 2, PLINTH_H + SMALL_H / 2, SMALL_Z1 - T / 2, whiteWallMat);
+
+    // Subtle exterior under-cornice contact AO bands
+    addAOStrip(building, HALL_W, 0.72, 0, ROOF_Y - 0.36, HALL_D / 2 + 0.02, 0, 0, 0, 0.28);
+    addAOStrip(building, HALL_W, 0.72, 0, ROOF_Y - 0.36, -HALL_D / 2 - 0.02, 0, Math.PI, 0, 0.28);
+    addAOStrip(building, HALL_D, 0.72, -HALL_W / 2 - 0.02, ROOF_Y - 0.36, 0, 0, -Math.PI / 2, 0, 0.28);
+    addAOStrip(building, HALL_D, 0.72, HALL_W / 2 + 0.02, ROOF_Y - 0.36, 0, 0, Math.PI / 2, 0, 0.24);
+
+    // ---------------------------------------------------------
+    // 3. Roof Slabs & Classic Stepped Indian Cornice/Parapet
+    // ---------------------------------------------------------
+    const roofGroup = new THREE.Group();
+    building.add(roofGroup);
+
+    // Stepped traditional Indian eave cornice (exact match to Photos 01 & 03!)
+    addBox(roofGroup, HALL_W + 0.36, 0.24, HALL_D + 0.36, 0, ROOF_Y + 0.06, 0, whiteTrimMat);
+    addBox(roofGroup, HALL_W + 0.88, 0.28, HALL_D + 0.88, 0, ROOF_Y + 0.32, 0, whiteTrimMat);
+    addBox(roofGroup, HALL_W + 1.18, 0.16, HALL_D + 1.18, 0, ROOF_Y + 0.54, 0, whiteWallMat);
+    addBox(roofGroup, HALL_W - 0.1, 0.12, HALL_D - 0.1, 0, ROOF_Y + 0.62, 0, roofSlabMat);
+
+    // Parapet
+    const pH = 0.75, pT = 0.5, pY = ROOF_Y + 0.62 + pH / 2;
+    addBox(roofGroup, HALL_W, pH, pT, 0, pY, HALL_D / 2 - pT / 2, whiteWallMat);
+    addBox(roofGroup, HALL_W, pH, pT, 0, pY, -HALL_D / 2 + pT / 2, whiteWallMat);
+    addBox(roofGroup, pT, pH, HALL_D - pT * 2, -HALL_W / 2 + pT / 2, pY, 0, whiteWallMat);
+    addBox(roofGroup, pT, pH, HALL_D - pT * 2, HALL_W / 2 - pT / 2, pY, 0, whiteWallMat);
+    addBox(roofGroup, HALL_W + 0.24, 0.14, pT + 0.18, 0, ROOF_Y + 0.62 + pH + 0.07, HALL_D / 2 - pT / 2, whiteTrimMat);
+    addBox(roofGroup, HALL_W + 0.24, 0.14, pT + 0.18, 0, ROOF_Y + 0.62 + pH + 0.07, -HALL_D / 2 + pT / 2, whiteTrimMat);
+    addBox(roofGroup, pT + 0.18, 0.14, HALL_D + 0.2, -HALL_W / 2 + pT / 2, ROOF_Y + 0.62 + pH + 0.07, 0, whiteTrimMat);
+    addBox(roofGroup, pT + 0.18, 0.14, HALL_D + 0.2, HALL_W / 2 - pT / 2, ROOF_Y + 0.62 + pH + 0.07, 0, whiteTrimMat);
+
+    // Small Room flat terrace roof slab (clean overhanging chajja-like slab matching Photo 03!)
+    const srRoofY = PLINTH_H + SMALL_H;
+    addBox(roofGroup, SMALL_L + 0.85, 0.36, SMALL_W + 1.05, HALL_W / 2 + SMALL_L / 2 + 0.38, srRoofY + 0.18, SMALL_ZC, whiteTrimMat);
+    addBox(roofGroup, SMALL_L + 0.4, 0.1, SMALL_W + 0.4, HALL_W / 2 + SMALL_L / 2 + 0.18, srRoofY + 0.39, SMALL_ZC, roofSlabMat);
+
+    // ---------------------------------------------------------
+    // 4. Deep-Recessed Teak Sliding/Casement Windows (EXACT match to Photos 01, 02, 03!)
+    // ---------------------------------------------------------
+    function buildCurvedChajjaGeometry(width, depth, fasciaH, backH) {
+      // Side cross-section matching the smooth sloped + coved white chajja in crop_win_front & crop_win_rear
+      const shape = new THREE.Shape();
+      shape.moveTo(0, 0);
+      shape.lineTo(depth, 0);
+      shape.lineTo(depth, fasciaH);
+      shape.lineTo(0.28, backH * 0.78);
+      shape.quadraticCurveTo(0.06, backH * 0.86, 0, backH);
+      shape.closePath();
+
+      const geo = new THREE.ExtrudeGeometry(shape, { depth: width, bevelEnabled: false });
+      // Rotate so extrusion runs along X centered at 0, profile projects outward along +Z
+      geo.translate(0, 0, -width / 2);
+      geo.rotateY(-Math.PI / 2);
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    const chajjaGeoShared = buildCurvedChajjaGeometry(WIN_W + 1.26, 1.58, 0.2, 0.72);
+
+    function buildWindow(cx, outFaceZ, dirSign) {
+      const g = new THREE.Group();
+      // Deep 9-inch masonry recess matching real plaster reveals on all 4 sides
+      const midZ = outFaceZ - dirSign * 0.44;
+      const frameD = 0.34;
+      const frameT = 0.16;
+
+      // Sleek outer oiled teak window frame seated tight inside plaster reveal
+      addBox(g, WIN_W, frameT, frameD, cx, WIN_HEAD - frameT / 2, midZ, teakDeepMat);
+      addBox(g, WIN_W, frameT, frameD, cx, WIN_SILL + frameT / 2, midZ, teakDeepMat);
+      addBox(g, frameT, WIN_H - frameT * 2, frameD, cx - WIN_W / 2 + frameT / 2, WIN_SILL + WIN_H / 2, midZ, teakDeepMat);
+      addBox(g, frameT, WIN_H - frameT * 2, frameD, cx + WIN_W / 2 - frameT / 2, WIN_SILL + WIN_H / 2, midZ, teakDeepMat);
+
+      // Subtle track strip on inner sill & top head
+      addBox(g, WIN_W - frameT * 2, 0.04, 0.05, cx, WIN_SILL + frameT + 0.02, midZ - dirSign * 0.07, teakWinMat, false);
+      addBox(g, WIN_W - frameT * 2, 0.04, 0.05, cx, WIN_SILL + frameT + 0.02, midZ + dirSign * 0.07, teakWinMat, false);
+
+      // Two overlapping sliding/casement glass sashes (exact stepped depth from Photos 01, 02, 03!)
+      const innerW = WIN_W - frameT * 2;
+      const sashW = innerW / 2 + 0.09; // overlaps cleanly at center stile!
+      const sashH = WIN_H - frameT * 2 - 0.02;
+      const sashT = 0.18;
+      const sashD = 0.13;
+
+      for (const side of [-1, 1]) {
+        const sx = cx + side * (innerW / 2 - sashW / 2);
+        const sy = WIN_SILL + WIN_H / 2;
+        // Left sash sits slightly closer to exterior, right sash sits slightly closer to interior (exact match to crops!)
+        const sz = midZ + (-side) * dirSign * 0.085;
+
+        addBox(g, sashW, sashT, sashD, sx, sy + sashH / 2 - sashT / 2, sz, teakWinMat, true);
+        addBox(g, sashW, sashT, sashD, sx, sy - sashH / 2 + sashT / 2, sz, teakWinMat, true);
+        addBox(g, sashT, sashH - sashT * 2, sashD, sx - sashW / 2 + sashT / 2, sy, sz, teakWinMat, true);
+        addBox(g, sashT, sashH - sashT * 2, sashD, sx + sashW / 2 - sashT / 2, sy, sz, teakWinMat, true);
+
+        const pane = new THREE.Mesh(
+          new THREE.PlaneGeometry(sashW - sashT * 1.9, sashH - sashT * 1.9),
+          glassMat
+        );
+        pane.position.set(sx, sy, sz);
+        g.add(pane);
+      }
+
+      // Black matte metal vertical pull handle on interior center meeting stile (visible in crop_win_in.jpg!)
+      const handleX = cx + 0.04;
+      const handleY = WIN_SILL + WIN_H * 0.44;
+      const handleZ = midZ - dirSign * 0.2;
+      addBox(g, 0.038, 0.42, 0.038, handleX, handleY, handleZ - dirSign * 0.06, darkMetalMat, false);
+      addBox(g, 0.038, 0.038, 0.09, handleX, handleY + 0.18, handleZ - dirSign * 0.02, darkMetalMat, false);
+      addBox(g, 0.038, 0.038, 0.09, handleX, handleY - 0.18, handleZ - dirSign * 0.02, darkMetalMat, false);
+
+      // Horizontal dark metal window stay / lock bar resting neatly on interior bottom rail (crop_win_in.jpg!)
+      addBox(g, 0.85, 0.035, 0.038, cx + 1.45, WIN_SILL + frameT + 0.08, midZ - dirSign * 0.18, darkMetalMat, false);
+
+      // Sculpted smooth sloped & coved white concrete chajja sunshade overhang
+      const chajja = new THREE.Mesh(chajjaGeoShared, whiteTrimMat);
+      chajja.position.set(cx, WIN_HEAD + 0.01, outFaceZ - dirSign * 0.02);
+      if (dirSign < 0) chajja.rotation.y = Math.PI;
+      chajja.castShadow = true;
+      chajja.receiveShadow = true;
+      g.add(chajja);
+
+      // Crisp underside AO shadow & subtle reveal shadow right inside window head
+      addAOStrip(g, WIN_W + 1.1, 0.85, cx, WIN_HEAD - 0.36, outFaceZ + dirSign * 0.015, 0, dirSign > 0 ? 0 : Math.PI, 0, 0.38);
+      building.add(g);
+    }
+
+    for (const wx of WIN_XS) {
+      buildWindow(wx, HALL_D / 2, 1);
+      buildWindow(wx, -HALL_D / 2, -1);
+    }
+
+    // ---------------------------------------------------------
+    // 5. Grand 8 ft Mirrored-Chevron Teak Double Door (EXACT Match to crop_door.jpg!)
+    // ---------------------------------------------------------
+    const doorPivots = [];
+    {
+      const outerFaceZ = HALL_D / 2;
+      const leafMidZ = outerFaceZ - 0.42; // Deep recessed leaf plane matching deep shadow in crop_door.jpg!
+      const innerJambW = 0.24;
+      const casingW = 0.46;               // Molded fluted architrave width
+      const casingZ = outerFaceZ + 0.08;
+      const plinthBlockH = 0.88;          // Solid plain bottom plinth block on each side!
+
+      // Solid inner teak jamb frame (deep shadow reveal!)
+      const jambD = 0.54;
+      const jambZ = outerFaceZ - 0.26;
+      addBox(building, DOOR_W + innerJambW * 2, innerJambW, jambD, DOOR_CX, PLINTH_H + DOOR_H + innerJambW / 2 - 0.06, jambZ, teakDeepMat);
+      addBox(building, innerJambW, DOOR_H, jambD, DOOR_CX - DOOR_W / 2 - innerJambW / 2 + 0.06, PLINTH_H + DOOR_H / 2, jambZ, teakDeepMat);
+      addBox(building, innerJambW, DOOR_H, jambD, DOOR_CX + DOOR_W / 2 + innerJambW / 2 - 0.06, PLINTH_H + DOOR_H / 2, jambZ, teakDeepMat);
+
+      // Clean teak threshold sill at bottom
+      addBox(building, DOOR_W + 0.1, 0.12, 0.52, DOOR_CX, PLINTH_H + 0.06, outerFaceZ - 0.22, teakWinMat);
+
+      // Stepped & vertically FLUTED exterior teak architrave casing wrapping Left, Right, Top!
+      const archXOff = DOOR_W / 2 + innerJambW - 0.04 + casingW / 2;
+      const archTopY = PLINTH_H + DOOR_H + innerJambW - 0.04;
+      for (const side of [-1, 1]) {
+        const ax = DOOR_CX + side * archXOff;
+        // Solid plain plinth block at base (exact detail from crop_door.jpg!)
+        addBox(building, casingW + 0.06, plinthBlockH, 0.26, ax, PLINTH_H + plinthBlockH / 2, casingZ, teakWinMat);
+        // Main jamb backing board above plinth block
+        const colH = archTopY - (PLINTH_H + plinthBlockH);
+        addBox(building, casingW, colH, 0.16, ax, PLINTH_H + plinthBlockH + colH / 2, casingZ - 0.02, teakDeepMat);
+        // 4 crisp vertical flutes/reeded ribs catching morning sunlight!
+        for (let f = 0; f < 4; f++) {
+          const fx = ax - casingW / 2 + 0.06 + f * ((casingW - 0.12) / 3);
+          addBox(building, 0.072, colH, 0.07, fx, PLINTH_H + plinthBlockH + colH / 2, casingZ + 0.08, teakWinMat);
+        }
+      }
+      // Top fluted header architrave spanning smoothly over both side jambs
+      const headW = DOOR_W + innerJambW * 2 + casingW * 2 - 0.08;
+      const headY = archTopY + casingW / 2 - 0.02;
+      addBox(building, headW, casingW, 0.18, DOOR_CX, headY, casingZ - 0.02, teakDeepMat);
+      for (let f = 0; f < 4; f++) {
+        const fy = headY - casingW / 2 + 0.06 + f * ((casingW - 0.12) / 3);
+        const wSpan = headW - (3 - f) * 0.12;
+        addBox(building, wSpan, 0.072, 0.075, DOOR_CX, fy, casingZ + 0.08, teakWinMat);
+      }
+
+      // Helper: Extruded 3D beveled recessed triangular panel coffer
+      function addTriangleCoffer(parent, p1, p2, p3, zFront, zSign, mat) {
+        // Compute centroid to shrink slightly for clean crisp groove reveal!
+        const cx = (p1[0] + p2[0] + p3[0]) / 3;
+        const cy = (p1[1] + p2[1] + p3[1]) / 3;
+        const shrink = (pt, amt) => {
+          const dx = pt[0] - cx, dy = pt[1] - cy;
+          const len = Math.hypot(dx, dy) || 1;
+          return [pt[0] - (dx / len) * amt, pt[1] - (dy / len) * amt];
+        };
+        const a = shrink(p1, 0.13);
+        const b = shrink(p2, 0.13);
+        const c = shrink(p3, 0.13);
+
+        const shape = new THREE.Shape();
+        shape.moveTo(a[0], a[1]);
+        shape.lineTo(b[0], b[1]);
+        shape.lineTo(c[0], c[1]);
+        shape.closePath();
+
+        const geo = new THREE.ExtrudeGeometry(shape, {
+          depth: 0.025,
+          bevelEnabled: true,
+          bevelThickness: 0.032,
+          bevelSize: 0.04,
+          bevelSegments: 2
+        });
+        const m = new THREE.Mesh(geo, mat);
+        m.position.z = zFront + (zSign > 0 ? 0.0 : -0.025);
+        m.castShadow = true;
+        m.receiveShadow = true;
+        parent.add(m);
+      }
+
+      const leafW = DOOR_W / 2 - 0.018;
+      const leafH = DOOR_H - 0.14;
+      const stileW = 0.34;
+      const botRailH = 0.34;
+      const topRailH = 0.3;
+      const midRailH = 0.2;
+      const bays = 4;
+      const availH = leafH - botRailH - topRailH - midRailH * (bays - 1);
+      const bayH = availH / bays;
+      const bayW = leafW - stileW * 2;
+
+      function makeDoorLeaf(side) {
+        const pivot = new THREE.Group();
+        pivot.position.set(DOOR_CX + side * (DOOR_W / 2 - 0.02), PLINTH_H + 0.12, leafMidZ);
+        const ox = -side * (leafW / 2);
+
+        // Recessed solid teak core panel
+        addBox(pivot, leafW, leafH, 0.16, ox, leafH / 2, 0, teakDeepMat);
+
+        // Raised perimeter stiles & horizontal rails on both faces
+        addBox(pivot, stileW, leafH, 0.26, ox - leafW / 2 + stileW / 2, leafH / 2, 0, teakDoorMat);
+        addBox(pivot, stileW, leafH, 0.26, ox + leafW / 2 - stileW / 2, leafH / 2, 0, teakDoorMat);
+        addBox(pivot, leafW, botRailH, 0.26, ox, botRailH / 2, 0, teakDoorMat);
+        addBox(pivot, leafW, topRailH, 0.26, ox, leafH - topRailH / 2, 0, teakDoorMat);
+
+        const xL = ox - bayW / 2;
+        const xR = ox + bayW / 2;
+
+        for (let b = 0; b < bays; b++) {
+          const y0 = botRailH + b * (bayH + midRailH);
+          const y1 = y0 + bayH;
+          if (b > 0) {
+            addBox(pivot, leafW, midRailH, 0.26, ox, y0 - midRailH / 2, 0, teakDoorMat);
+          }
+
+          // Exact mirrored diagonal chevron orientation matching crop_door.jpg!
+          // Left leaf (b=0 bottom -> b=3 top): \, /, \, /
+          // Right leaf (b=0 bottom -> b=3 top): /, \, /, \
+          const isSlash = (side === -1) ? (b % 2 === 1) : (b % 2 === 0);
+          const diagLen = Math.hypot(bayW, bayH) - 0.02;
+          const diagAng = (isSlash ? 1 : -1) * Math.atan2(bayH, bayW);
+
+          const diagBar = new THREE.Mesh(new THREE.BoxGeometry(diagLen, 0.18, 0.26), teakDoorMat);
+          diagBar.position.set(ox, (y0 + y1) / 2, 0);
+          diagBar.rotation.z = diagAng;
+          diagBar.castShadow = true;
+          diagBar.receiveShadow = true;
+          pivot.add(diagBar);
+
+          // Crisp raised beveled triangular coffers on BOTH front & back faces of every bay!
+          for (const zSign of [1, -1]) {
+            const zf = zSign * 0.082;
+            if (isSlash) {
+              addTriangleCoffer(pivot, [xL, y0], [xL, y1], [xR, y1], zf, zSign, teakPanelMat);
+              addTriangleCoffer(pivot, [xL, y0], [xR, y1], [xR, y0], zf, zSign, teakPanelMat);
+            } else {
+              addTriangleCoffer(pivot, [xL, y0], [xL, y1], [xR, y0], zf, zSign, teakPanelMat);
+              addTriangleCoffer(pivot, [xL, y1], [xR, y1], [xR, y0], zf, zSign, teakPanelMat);
+            }
+          }
+        }
+
+        // Authentic Indian-style antique brass vertical pull handles on BOTH exterior & interior faces
+        const hx = ox - side * (leafW / 2 - 0.19);
+        const hy = 3.65;
+        for (const zSign of [1, -1]) {
+          const zBase = zSign * 0.132;
+          // Backplate
+          addBox(pivot, 0.12, 1.02, 0.024, hx, hy, zBase, brassMat, false);
+          // Upper & lower standoff brackets
+          for (const dy of [-0.36, 0.36]) {
+            const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.028, 0.13, 10), brassMat);
+            stand.rotation.x = Math.PI / 2;
+            stand.position.set(hx, hy + dy, zBase + zSign * 0.068);
+            pivot.add(stand);
+          }
+          // Cylindrical vertical grip bar with end caps
+          const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.86, 12), brassMat);
+          grip.position.set(hx, hy, zBase + zSign * 0.132);
+          grip.castShadow = true;
+          pivot.add(grip);
+          for (const dy of [-0.43, 0.43]) {
+            const cap = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 8), brassMat);
+            cap.position.set(hx, hy + dy, zBase + zSign * 0.132);
+            pivot.add(cap);
+          }
+        }
+
+        // Classic Indian horizontal brass aldrop (kadi / latch bolt) across center seam on exterior face
+        if (side === -1) {
+          const latchY = 4.35;
+          const latchZ = 0.155;
+          const latchBaseX = ox + leafW / 2 - 0.16;
+          addBox(pivot, 0.56, 0.12, 0.022, latchBaseX + 0.14, latchY, latchZ - 0.015, brassMat, false);
+          const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.82, 10), brassMat);
+          rod.rotation.z = Math.PI / 2;
+          rod.position.set(latchBaseX + 0.22, latchY, latchZ + 0.035);
+          rod.castShadow = true;
+          pivot.add(rod);
+          for (const rx of [-0.08, 0.28]) {
+            const bracket = new THREE.Mesh(new THREE.TorusGeometry(0.038, 0.014, 8, 12), brassMat);
+            bracket.rotation.y = Math.PI / 2;
+            bracket.position.set(latchBaseX + rx, latchY, latchZ + 0.032);
+            pivot.add(bracket);
+          }
+        }
+
+        building.add(pivot);
+        doorPivots.push({ pivot, openRot: side * Math.PI * 0.48 });
+      }
+      makeDoorLeaf(-1);
+      makeDoorLeaf(1);
+
+      // Deep soft shadow under portico lintel directly above door architrave
+      addAOStrip(building, DOOR_W + 1.8, 1.1, DOOR_CX, PLINTH_H + DOOR_H + 0.55, outerFaceZ + 0.02, 0, 0, 0, 0.4, true);
+    }
+
+    // Interior small room single wooden door (matched oiled walnut-teak finish)
+    {
+      const midX = HALL_W / 2 - T / 2;
+      const fT = 0.22;
+      addBox(building, 0.5, fT, INNER_DOOR_W, midX, PLINTH_H + INNER_DOOR_H - fT / 2, SMALL_ZC, teakDeepMat);
+      addBox(building, 0.5, INNER_DOOR_H - fT, fT, midX, PLINTH_H + (INNER_DOOR_H - fT) / 2, SMALL_ZC - INNER_DOOR_W / 2 + fT / 2, teakDeepMat);
+      addBox(building, 0.5, INNER_DOOR_H - fT, fT, midX, PLINTH_H + (INNER_DOOR_H - fT) / 2, SMALL_ZC + INNER_DOOR_W / 2 - fT / 2, teakDeepMat);
+
+      const sLeafW = INNER_DOOR_W - fT * 2 - 0.04;
+      const sLeafH = INNER_DOOR_H - fT - 0.05;
+      const pivot = new THREE.Group();
+      pivot.position.set(midX, PLINTH_H + 0.03, SMALL_ZC - INNER_DOOR_W / 2 + fT);
+      addBox(pivot, 0.14, sLeafH, sLeafW, 0, sLeafH / 2, sLeafW / 2, teakDeepMat);
+      addBox(pivot, 0.22, sLeafH, 0.24, 0, sLeafH / 2, 0.12, teakDoorMat);
+      addBox(pivot, 0.22, sLeafH, 0.24, 0, sLeafH / 2, sLeafW - 0.12, teakDoorMat);
+      addBox(pivot, 0.22, 0.28, sLeafW, 0, 0.14, sLeafW / 2, teakDoorMat);
+      addBox(pivot, 0.22, 0.22, sLeafW, 0, sLeafH * 0.5, sLeafW / 2, teakDoorMat);
+      addBox(pivot, 0.22, 0.26, sLeafW, 0, sLeafH - 0.13, sLeafW / 2, teakDoorMat);
+      // Matching antique brass vertical pull handles on BOTH hall & small-room faces
+      const shz = sLeafW - 0.2;
+      const shy = 3.35;
+      for (const xSign of [-1, 1]) {
+        const xBase = xSign * 0.114;
+        addBox(pivot, 0.022, 0.78, 0.1, xBase, shy, shz, brassMat, false);
+        for (const dy of [-0.26, 0.26]) {
+          const st = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.022, 0.1, 10), brassMat);
+          st.rotation.z = Math.PI / 2;
+          st.position.set(xBase + xSign * 0.055, shy + dy, shz);
+          pivot.add(st);
+        }
+        const sgrip = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.64, 12), brassMat);
+        sgrip.position.set(xBase + xSign * 0.105, shy, shz);
+        pivot.add(sgrip);
+      }
+      building.add(pivot);
+      doorPivots.push({ pivot, openRot: -Math.PI * 0.46 });
+    }
+
+    // ---------------------------------------------------------
+    // 6. Indian-Style Portico (6 ft deep Ã— 8 ft H + Stepped Columns + Gable Pediment + 7 Raw Cement Steps!)
+    // ---------------------------------------------------------
+    {
+      const pFrontZ = HALL_D / 2 + PORTICO_D; // 17.75
+      const pTopY = PLINTH_H + PORTICO_H;     // 12.0
+
+      // Two sculpted stepped white square columns (EXACT Photo 01 proportions!)
+      const colXs = [DOOR_CX - PORTICO_W / 2 + 0.85, DOOR_CX + PORTICO_W / 2 - 0.85];
+      for (const cx of colXs) {
+        const cz = pFrontZ - 0.8;
+        // Flared multi-stepped base
+        addBox(building, 1.56, 0.26, 1.56, cx, PLINTH_H + 0.13, cz, whiteTrimMat);
+        addBox(building, 1.32, 0.28, 1.32, cx, PLINTH_H + 0.4, cz, whiteWallMat);
+        addBox(building, 1.12, 0.24, 1.12, cx, PLINTH_H + 0.66, cz, whiteTrimMat);
+        // Clean sturdy shaft
+        addBox(building, 0.94, 5.96, 0.94, cx, PLINTH_H + 0.78 + 2.98, cz, whiteWallMat);
+        // Molded neck & stepped capital
+        addBox(building, 1.16, 0.18, 1.16, cx, pTopY - 1.12, cz, whiteTrimMat);
+        addBox(building, 1.34, 0.32, 1.34, cx, pTopY - 0.84, cz, whiteWallMat);
+        addBox(building, 1.52, 0.26, 1.52, cx, pTopY - 0.54, cz, whiteTrimMat);
+        addBox(building, 1.66, 0.22, 1.66, cx, pTopY - 0.26, cz, whiteTrimMat);
+
+        // Contact AO disk on portico landing under column base
+        const ao = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4), new THREE.MeshBasicMaterial({ map: radialShadowTex, transparent: true, opacity: 0.42, depthWrite: false }));
+        ao.rotation.x = -Math.PI / 2;
+        ao.position.set(cx, PLINTH_H + 0.08, cz);
+        building.add(ao);
+      }
+
+      // Deep molded portico entablature/architrave
+      addBox(building, PORTICO_W + 0.22, 0.46, PORTICO_D + 0.18, DOOR_CX, pTopY + 0.16, HALL_D / 2 + PORTICO_D / 2, whiteWallMat);
+      addBox(building, PORTICO_W + 0.68, 0.2, PORTICO_D + 0.54, DOOR_CX, pTopY + 0.48, HALL_D / 2 + PORTICO_D / 2 + 0.06, whiteTrimMat);
+      addBox(building, PORTICO_W + 0.98, 0.22, PORTICO_D + 0.82, DOOR_CX, pTopY + 0.68, HALL_D / 2 + PORTICO_D / 2 + 0.14, whiteWallMat);
+
+      // Gable pediment matching Photo 01's crisp clean classical Indian triangle
+      const pedH = 2.85;
+      const halfW = PORTICO_W / 2 + 0.36;
+      const pedShape = new THREE.Shape();
+      pedShape.moveTo(-halfW, 0);
+      pedShape.lineTo(0, pedH);
+      pedShape.lineTo(halfW, 0);
+      pedShape.closePath();
+
+      const pedMesh = new THREE.Mesh(
+        new THREE.ExtrudeGeometry(pedShape, { depth: PORTICO_D + 0.35, bevelEnabled: false }),
+        whiteWallMat
+      );
+      pedMesh.position.set(DOOR_CX, pTopY + 0.78, HALL_D / 2);
+      pedMesh.castShadow = true;
+      pedMesh.receiveShadow = true;
+      building.add(pedMesh);
+
+      // Crisp sloped double cornice eaves
+      const slopeLen = Math.hypot(halfW + 0.42, pedH + 0.24);
+      const slopeAng = Math.atan2(pedH, halfW);
+      for (const side of [-1, 1]) {
+        const eave = new THREE.Mesh(new THREE.BoxGeometry(slopeLen, 0.24, PORTICO_D + 0.88), whiteTrimMat);
+        eave.position.set(DOOR_CX + side * (halfW / 2 + 0.14), pTopY + 0.78 + pedH / 2 + 0.08, HALL_D / 2 + PORTICO_D / 2 + 0.2);
+        eave.rotation.z = -side * slopeAng;
+        eave.castShadow = true;
+        eave.receiveShadow = true;
+        building.add(eave);
+      }
+
+      // Recessed inner triangular tympanum molding
+      const innerTri = new THREE.Shape();
+      innerTri.moveTo(-halfW + 1.0, 0.32);
+      innerTri.lineTo(0, pedH - 0.62);
+      innerTri.lineTo(halfW - 1.0, 0.32);
+      innerTri.closePath();
+      const triFrame = new THREE.Mesh(
+        new THREE.ExtrudeGeometry(innerTri, { depth: 0.14, bevelEnabled: false }),
+        whiteTrimMat
+      );
+      triFrame.position.set(DOOR_CX, pTopY + 0.78, pFrontZ + 0.24);
+      building.add(triFrame);
+
+      // Soft porch soffit shadow over the front wall behind columns
+      addAOStrip(building, PORTICO_W, 1.8, DOOR_CX, pTopY - 0.9, HALL_D / 2 + 0.03, 0, 0, 0, 0.42, true);
+
+      // 7 Broad Raw Concrete Steps (with distinct darker risers & lighter stone-grey treads matching Photo 01!)
+      const numSteps = 7;
+      const stepW = 8.4;
+      const riserH = PLINTH_H / numSteps;
+      const treadD = 1.04;
+      for (let i = 0; i < numSteps; i++) {
+        const topY = PLINTH_H - i * riserH;
+        const zEnd = pFrontZ + (i + 1) * treadD;
+        // Riser block
+        addBox(building, stepW, topY - 0.12, treadD + 0.02, DOOR_CX, (topY - 0.12) / 2, zEnd - treadD / 2, stepRiserMat);
+        // Slightly overhanging tread nosing
+        addBox(building, stepW + 0.08, 0.13, treadD + 0.14, DOOR_CX, topY - 0.06, zEnd - treadD / 2 + 0.04, stepTreadMat);
+        // Subtle shadow line right under each step lip
+        addAOStrip(building, stepW, 0.18, DOOR_CX, topY - 0.19, zEnd + 0.02, 0, 0, 0, 0.34);
+      }
+      // Soil contact AO at base of bottom step
+      addAOStrip(building, stepW + 1.8, 1.8, DOOR_CX, 0.02, pFrontZ + numSteps * treadD + 0.8, -Math.PI / 2, 0, 0, 0.44, true);
+    }
+
+    // ---------------------------------------------------------
+    // 7. Interior Concrete Prayer Stage + Interior Corner AO (EXACT Match to Photo 02!)
+    // ---------------------------------------------------------
+    {
+      const leftInnerX = -HALL_W / 2 + T; // -19.22
+      const stageW = HALL_D - T * 2;
+      const stageX = leftInnerX + STAGE_DEPTH / 2;
+      addBox(building, STAGE_DEPTH, STAGE_H, stageW, stageX, PLINTH_H + STAGE_H / 2, 0, stageMat);
+      // Smooth Indian IPS cement top slab on prayer stage (matches Photo 02!)
+      addBox(building, STAGE_DEPTH + 0.08, 0.08, stageW, stageX + 0.04, PLINTH_H + STAGE_H - 0.02, 0, stageTopMat);
+
+      // 4 built-in neat concrete steps on the RIGHT side from viewer POV (back wall -Z side, exact Photo 02 match!)
+      const stSteps = 4;
+      const stW = 4.5;
+      const stTread = 0.88;
+      const stZ = -stageW / 2 + stW / 2 + 0.45;
+      const stageEdgeX = leftInnerX + STAGE_DEPTH;
+      for (let i = 0; i < stSteps; i++) {
+        const h = STAGE_H - (i + 0.65) * (STAGE_H / (stSteps + 0.3));
+        const x = stageEdgeX + (i + 0.5) * stTread;
+        addBox(building, stTread + 0.03, h - 0.05, stW, x, PLINTH_H + (h - 0.05) / 2, stZ, stageMat);
+        addBox(building, stTread + 0.06, 0.06, stW, x + 0.015, PLINTH_H + h - 0.03, stZ, stageTopMat);
+      }
+
+      // Interior Ambient Occlusion shadow strips at floor-wall & stage-floor seams (huge interior realism!)
+      const inH = HALL_D - T * 2;
+      const inL = HALL_W - T * 2;
+      addAOStrip(building, inL, 1.35, 0, PLINTH_H + 0.055, HALL_D / 2 - T - 0.68, -Math.PI / 2, 0, Math.PI, 0.25, true);
+      addAOStrip(building, inL, 1.35, 0, PLINTH_H + 0.055, -HALL_D / 2 + T + 0.68, -Math.PI / 2, 0, 0, 0.25, true);
+      addAOStrip(building, inH, 1.25, stageEdgeX + 0.62, PLINTH_H + 0.055, 0, -Math.PI / 2, 0, Math.PI / 2, 0.32, true);
+      // Soft ceiling-wall corner AO
+      addAOStrip(building, inL, 1.35, 0, ROOF_Y - 0.03, HALL_D / 2 - T - 0.68, Math.PI / 2, 0, Math.PI, 0.16, true);
+      addAOStrip(building, inL, 1.35, 0, ROOF_Y - 0.03, -HALL_D / 2 + T + 0.68, Math.PI / 2, 0, 0, 0.16, true);
+      addAOStrip(building, inH, 1.35, leftInnerX + 0.68, ROOF_Y - 0.03, 0, Math.PI / 2, 0, -Math.PI / 2, 0.18, true);
+    }
+
+    // ---------------------------------------------------------
+    // 8. Authentic Concrete-Post Barbed Wire Fencing (EXACT Match to Photo 03!)
+    // ---------------------------------------------------------
+    {
+      const fenceZ = -24.5;
+      const xStart = -38;
+      const xEnd = 46;
+      const postH = 5.4;
+      const rand = mulberry32(808);
+      const posts = [];
+
+      for (let x = xStart; x <= xEnd; x += 8.4) {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.46, postH, 0.46), fencePostMat);
+        post.position.set(x, postH / 2 - 0.15, fenceZ + (rand() - 0.5) * 0.12);
+        post.rotation.set((rand() - 0.5) * 0.025, 0, (rand() - 0.5) * 0.035);
+        post.castShadow = true;
+        post.receiveShadow = true;
+        scene.add(post);
+        posts.push(new THREE.Vector3(x, 0, post.position.z));
+
+        // Subtle dark soil AO around base of each fence post
+        const pao = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.6), new THREE.MeshBasicMaterial({ map: radialShadowTex, transparent: true, opacity: 0.42, depthWrite: false }));
+        pao.rotation.x = -Math.PI / 2;
+        pao.position.set(x, 0.02, post.position.z);
+        scene.add(pao);
+      }
+
+      // Diagonal rustic concrete bracing strut at far left end (visible in Photo 03!)
+      const brace = new THREE.Mesh(new THREE.BoxGeometry(0.32, 6.2, 0.32), fencePostMat);
+      brace.position.set(xStart - 1.75, 2.0, fenceZ);
+      brace.rotation.z = -0.58;
+      brace.castShadow = true;
+      scene.add(brace);
+
+      // 5 taut barbed-wire strands with subtle barbs
+      const heights = [1.05, 2.0, 2.95, 3.9, 4.8];
+      for (const hy of heights) {
+        const pts = [];
+        for (let i = 0; i < posts.length - 1; i++) {
+          const a = posts[i], b = posts[i + 1];
+          for (let s = 0; s <= 4; s++) {
+            const t = s / 4;
+            pts.push(new THREE.Vector3(
+              THREE.MathUtils.lerp(a.x, b.x, t),
+              hy - Math.sin(t * Math.PI) * 0.08,
+              THREE.MathUtils.lerp(a.z, b.z, t)
+            ));
+          }
+        }
+        const curve = new THREE.CatmullRomCurve3(pts);
+        scene.add(new THREE.Mesh(new THREE.TubeGeometry(curve, pts.length * 2, 0.036, 5, false), wireMat));
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 9. 3D Projected Dimension Labels
+    // ---------------------------------------------------------
+    const dimSpecs = [
+      { text: '40 ft Main Hall', pos: [0, ROOF_Y + 2.7, HALL_D / 2 + 1] },
+      { text: '23.5 ft Depth', pos: [-HALL_W / 2 - 3.6, ROOF_Y * 0.55, 0] },
+      { text: '12 ft Wall Height', pos: [-HALL_W / 2 - 2.8, PLINTH_H + WALL_H / 2, HALL_D / 2] },
+      { text: '4 ft Concrete Plinth', pos: [-HALL_W / 2 - 3.1, PLINTH_H / 2, HALL_D / 2 + 1.1] },
+      { text: '5 Ã— 5 ft Glass Window', pos: [WIN_XS[0], WIN_SILL + WIN_H / 2, HALL_D / 2 + 1.7] },
+      { text: 'Portico: 6 ft Deep Ã— 8 ft H', pos: [DOOR_CX, PLINTH_H + PORTICO_H + 3.6, HALL_D / 2 + PORTICO_D] },
+      { text: '6 Ã— 8 ft Teak Door', pos: [DOOR_CX, PLINTH_H + 4.2, HALL_D / 2 + 1.0] },
+      { text: 'Small Room: 10 Ã— 7 ft', pos: [HALL_W / 2 + SMALL_L / 2, srRoofY + 2.1, SMALL_ZC] },
+      { text: 'Prayer Stage: 3 ft H Ã— 5.5 ft', pos: [-HALL_W / 2 + T + STAGE_DEPTH / 2, PLINTH_H + STAGE_H + 1.6, 0] },
+      { text: 'Barbed Wire Fencing', pos: [-10, 6.2, -24.5] }
+    ];
+
+    const labelsLayer = document.getElementById('labels-layer');
+    const labelEls = dimSpecs.map((item) => {
+      const el = document.createElement('div');
+      el.className = 'dim-tag hidden';
+      el.textContent = item.text;
+      labelsLayer.appendChild(el);
+      return { el, vec: new THREE.Vector3(...item.pos) };
+    });
+
+    let showLabels = false;
+    function updateLabels() {
+      if (!showLabels) return;
+      const proj = new THREE.Vector3();
+      for (const item of labelEls) {
+        proj.copy(item.vec).project(camera);
+        if (proj.z > 1 || proj.z < -1) { item.el.classList.add('hidden'); continue; }
+        item.el.style.left = `${(proj.x * 0.5 + 0.5) * window.innerWidth}px`;
+        item.el.style.top = `${(-proj.y * 0.5 + 0.5) * window.innerHeight}px`;
+        item.el.classList.remove('hidden');
+      }
+    }
+
+    // ---------------------------------------------------------
+    // Camera Presets (Matched Directly to Photos 01, 02, 03!)
+    // ---------------------------------------------------------
+    const VIEWS = {
+      photo1:    { pos: [37, 11.4, 49],    target: [2.5, 7.8, 1.5],    hideRoof: false, fov: 36 },
+      photo2:    { pos: [16.4, 8.6, 0.2],  target: [-19, 7.1, 0],      hideRoof: false, fov: 56 },
+      photo3:    { pos: [36, 10.6, -48],   target: [3, 7.6, -4],       hideRoof: false, fov: 36 },
+      front:     { pos: [2, 10.2, 62],     target: [2, 8.2, 0],        hideRoof: false, fov: 34 },
+      top:       { pos: [4, 78, 22],       target: [4, 6, 0],          hideRoof: true,  fov: 38 },
+      smallroom: { pos: [48, 12.2, 16],    target: [22, 7.2, -5.5],    hideRoof: false, fov: 38 },
+      door:      { pos: [14.6, 8.6, 27.5], target: [12.25, 8.0, 11.4], hideRoof: false, fov: 34 }
+    };
+
+    let camAnim = null;
+    let roofHidden = false;
+    let doorsOpen = false;
+
+    function setRoofHidden(val) {
+      roofHidden = val;
+      roofGroup.visible = !roofHidden;
+      const btn = document.getElementById('btn-roof');
+      btn.setAttribute('aria-pressed', String(roofHidden));
+      btn.textContent = roofHidden ? 'Show Roof' : 'Hide Roof';
+    }
+
+    let activeBaseFov = 36;
+    function goToView(name) {
+      const v = VIEWS[name];
+      if (!v) return;
+      activeBaseFov = v.fov;
+      document.querySelectorAll('[data-view]').forEach((b) => b.classList.toggle('active', b.dataset.view === name));
+      setRoofHidden(v.hideRoof);
+      camAnim = {
+        startPos: camera.position.clone(),
+        endPos: new THREE.Vector3(...v.pos),
+        startTarget: controls.target.clone(),
+        endTarget: new THREE.Vector3(...v.target),
+        startFov: camera.fov,
+        endFov: getResponsiveFov(v.fov),
+        t: 0
+      };
+    }
+
+    document.querySelectorAll('[data-view]').forEach((btn) => btn.addEventListener('click', () => goToView(btn.dataset.view)));
+    document.getElementById('btn-roof').addEventListener('click', () => setRoofHidden(!roofHidden));
+    document.getElementById('btn-doors').addEventListener('click', (e) => {
+      doorsOpen = !doorsOpen;
+      e.currentTarget.setAttribute('aria-pressed', String(doorsOpen));
+      e.currentTarget.textContent = doorsOpen ? 'Close Doors' : 'Open Doors';
+    });
+    document.getElementById('btn-labels').addEventListener('click', (e) => {
+      showLabels = !showLabels;
+      e.currentTarget.setAttribute('aria-pressed', String(showLabels));
+      if (!showLabels) labelEls.forEach(({ el }) => el.classList.add('hidden'));
+    });
+    document.getElementById('btn-light').addEventListener('click', () => {
+      currentLightIdx = (currentLightIdx + 1) % lightPresets.length;
+      applyLightPreset(currentLightIdx);
+    });
+    document.getElementById('btn-shot').addEventListener('click', () => {
+      composer.render();
+      const a = document.createElement('a');
+      a.download = 'indian-farm-hall-3d.png';
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    });
+
+    const btnSpecs = document.getElementById('btn-specs');
+    const specsPanel = document.getElementById('specs-panel');
+    btnSpecs.addEventListener('click', () => {
+      const open = specsPanel.hidden;
+      specsPanel.hidden = !open;
+      btnSpecs.setAttribute('aria-expanded', String(open));
+    });
+
+    controls.addEventListener('start', () => { camAnim = null; });
+    function handleViewportResize() {
+      const w = window.visualViewport ? Math.round(window.visualViewport.width) : window.innerWidth;
+      const h = window.visualViewport ? Math.round(window.visualViewport.height) : window.innerHeight;
+      camera.aspect = w / Math.max(1, h);
+      camera.fov = getResponsiveFov(activeBaseFov);
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(w, h);
+      composer.setSize(w, h);
+    }
+    window.addEventListener('resize', handleViewportResize);
+    window.addEventListener('orientationchange', () => setTimeout(handleViewportResize, 120));
+
+    // ---------------------------------------------------------
+    // Render Loop (with gentle morning breeze on wild grass!)
+    // ---------------------------------------------------------
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.getElapsedTime();
+
+      if (camAnim) {
+        camAnim.t = Math.min(1, camAnim.t + dt * 1.45);
+        const e = 1 - Math.pow(1 - camAnim.t, 3);
+        camera.position.lerpVectors(camAnim.startPos, camAnim.endPos, e);
+        controls.target.lerpVectors(camAnim.startTarget, camAnim.endTarget, e);
+        camera.fov = THREE.MathUtils.lerp(camAnim.startFov, camAnim.endFov, e);
+        camera.updateProjectionMatrix();
+        if (camAnim.t >= 1) camAnim = null;
+      }
+
+      for (const d of doorPivots) {
+        const targetRot = doorsOpen ? d.openRot : 0;
+        d.pivot.rotation.y += (targetRot - d.pivot.rotation.y) * Math.min(1, dt * 6);
+      }
+
+      // Keep grass tufts firmly planted in the soil at ground level
+
+      controls.update();
+      composer.render();
+      updateLabels();
+    }
+
+    applyLightPreset(0);
+    animate();
+  
+</script>
+</body>
+</html>
